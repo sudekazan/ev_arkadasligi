@@ -1,0 +1,4 @@
+/* Kamera-Berechtigung */
+"NSCameraUsageDescription" = "Wir verwenden die Kamera, um einen Beleg zu fotografieren und den Betrag automatisch auszufüllen.";
+/* Fotos-Berechtigung */
+"NSPhotoLibraryUsageDescription" = "Wir greifen auf deine Fotos zu, damit du ein Belegfoto aus deiner Mediathek auswählen kannst.";

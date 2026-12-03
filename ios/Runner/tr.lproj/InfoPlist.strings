@@ -1,0 +1,4 @@
+/* Kamera izni */
+"NSCameraUsageDescription" = "Fiş fotoğrafı çekip tutarı otomatik doldurmak için kamerayı kullanırız.";
+/* Fotoğraf izni */
+"NSPhotoLibraryUsageDescription" = "Galeriden fiş fotoğrafı seçmek için fotoğraflarına erişiriz.";

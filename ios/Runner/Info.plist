@@ -49,9 +49,9 @@
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
 		<key>NSCameraUsageDescription</key>
-		<string>Fiş fotoğrafı çekip tutarı otomatik doldurmak için kamerayı kullanırız.</string>
+		<string>We use the camera to take a photo of a receipt and fill in the amount automatically.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Galeriden fiş fotoğrafı seçmek için fotoğraflarına erişiriz.</string>
+		<string>We access your photos so you can pick a receipt photo from your library.</string>
 		<key>UIApplicationSceneManifest</key>
 		<dict>
 			<key>UIApplicationSupportsMultipleScenes</key>

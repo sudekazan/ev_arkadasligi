@@ -1,0 +1,4 @@
+/* Camera permission */
+"NSCameraUsageDescription" = "We use the camera to take a photo of a receipt and fill in the amount automatically.";
+/* Photo library permission */
+"NSPhotoLibraryUsageDescription" = "We access your photos so you can pick a receipt photo from your library.";
