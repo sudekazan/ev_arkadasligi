@@ -74,7 +74,7 @@ Kodu ve `ios/Runner/Runner.entitlements` hazır. Gerekenler:
 
 - [x] Apple Developer → Identifiers → `com.sudekazan.evarkadasligi` için **Sign in with Apple** ve **Push Notifications** yeteneklerini aç. **App Attest** de açık olmalı.
 - [x] Xcode'da Runner hedefini açıp *Signing & Capabilities* sekmesinde hata olmadığını kontrol et; otomatik imzalama profili yeni yetenekleri içerecek şekilde yeniler.
-- [ ] Firebase → Authentication → Apple sağlayıcısında Services ID, Team ID, Key ID ve özel anahtarı gir. iOS'ta giriş bunlarsız çalışır, ama hesap silinirken Apple izninin iptali Team ID, Key ID ve özel anahtarı ister (Services ID yalnızca web/Android için).
+- [ ] Firebase → Authentication → Apple sağlayıcısında Services ID, Team ID, Key ID ve özel anahtarı gir. iOS'ta giriş bunlarsız çalışır, ama hesap silinirken Apple izninin iptali Team ID, Key ID ve özel anahtarı ister; Firebase bunlarla birlikte bir Services ID de istiyor ("Analiz sonrası elle adımlar" bölümüne bak).
 
 ## 6. Fiş okuma sağlayıcısı
 
@@ -156,7 +156,7 @@ Kodu ve `ios/Runner/Runner.entitlements` hazır. Gerekenler:
 Analiz düzeltmeleri kodda bitince bunları sırayla yap.
 
 - [x] **App Store Connect fiyatları:** `odeselim_pro_monthly` için aylık 79,99 ₺, `odeselim_pro_yearly` için yıllık 549,99 ₺ seç. Fiyat koda yazılmaz; uygulama mağazadan okur.
-- [ ] **Firebase → Authentication → Apple sağlayıcısı:** prod projede (`odeselimapp`) Team ID, Key ID ve özel anahtarı gir. Hesap silinirken Apple izni iptal ediliyor (App Store 5.1.1(v)); Firebase bunu bu bilgilerle yapar. Anahtar: Apple Developer → Keys → **Sign in with Apple** yetkili bir anahtar (`.p8`). Services ID yalnızca web/Android için; boş kalabilir.
+- [ ] **Firebase → Authentication → Apple sağlayıcısı:** prod projede (`odeselimapp`) Team ID, Key ID ve özel anahtarı gir. Hesap silinirken Apple izni iptal ediliyor (App Store 5.1.1(v)); Firebase bunu bu bilgilerle yapar. Anahtar: Apple Developer → Keys → **Sign in with Apple** yetkili bir anahtar (`.p8`, Key ID `YMYHC759R4`). Firebase bu alanlar doluyken bir **Services ID** de istiyor: Apple Developer → Identifiers → Services IDs ile `com.sudekazan.evarkadasligi.signin` oluştur, Sign in with Apple'ı aç, alan adı `odeselimapp.firebaseapp.com`, dönüş adresi `https://odeselimapp.firebaseapp.com/__/auth/handler`.
 - [x] **Prod App Check:** *(App Attest ve DeviceCheck kayıtlı.)* App Attest'i kaydet. Xcode'dan çalıştırdığında konsola yazılan hata ayıklama anahtarını (debug token) App Check → Uygulamalar → Debug token'ları yönet bölümüne ekle.
 - [x] **Prod APNs anahtarı:** *(Geliştirme ve üretim anahtarı yüklü.)* Firebase → Proje ayarları → Cloud Messaging bölümünde prod iOS uygulamasına APNs anahtarını yükle (3. bölüm).
 - [ ] *(Prod tamam; dev'de `REVENUECAT_API_KEY` yok, dev'de Pro eşitlemesi çalışmaz.)* **RevenueCat gizli API anahtarı:** RevenueCat'te gizli (secret) bir API anahtarı oluştur; sunucu Pro durumunu bununla sorar. Prod ve dev için ayrı ayrı kaydet:
