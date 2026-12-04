@@ -42,3 +42,5 @@ GitHub'a her gönderimde testler Actions'ta çalışır (`.github/workflows/test
 - 2026-11-16: App Store'da ad, alt başlık, anahtar kelimeler ve tanıtım metni paneldeki haliyle kalır; açıklama ve inceleme notu `docs/STORE_LISTING.md`'den gelir.
 - 2026-11-16: Abonelikler tüm ülkelerde satışta, yeni ülkeler otomatik eklenir.
 - 2026-11-16: Ömür boyu satın alma 1.1'e kaldı (sunucu süresiz satın almayı zaten Pro sayıyor; Pro ekranı yalnızca aylık/yıllık gösteriyor).
+- 2026-12-04: Uygulama şimdilik yalnızca App Store'da yayınlanır; Android adımları (Play Console, Android ürünleri, Play Integrity) bekletilir.
+- 2026-12-04: Hesap silinirken Apple ile giriş izni iptal edilir (App Store 5.1.1(v)); kullanıcı silmeden önce Apple ile bir kez daha onay verir.
