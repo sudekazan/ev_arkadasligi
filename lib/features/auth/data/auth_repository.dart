@@ -79,6 +79,29 @@ class AuthRepository {
     await _auth.signInWithProvider(provider);
   }
 
+  /// App Store guideline 5.1.1(v): deleting an account that signed in with
+  /// Apple must also revoke its Apple tokens. Firebase needs a fresh
+  /// authorization code for that, so the user confirms with Apple once more.
+  /// Does nothing for accounts without Apple sign-in. A cancelled Apple sheet
+  /// throws, which stops the deletion; a failed revocation is only reported,
+  /// because the account must still be deletable.
+  Future<void> revokeAppleSignIn() async {
+    final user = _auth.currentUser;
+    if (!Platform.isIOS || user == null) return;
+    if (!user.providerData.any((p) => p.providerId == 'apple.com')) return;
+    final cred = await user.reauthenticateWithProvider(AppleAuthProvider());
+    final code = cred.additionalUserInfo?.authorizationCode;
+    if (code == null) {
+      reportError(StateError('Apple reauthentication returned no authorization code'), StackTrace.current);
+      return;
+    }
+    try {
+      await _auth.revokeTokenWithAuthorizationCode(code);
+    } catch (e, s) {
+      reportError(e, s);
+    }
+  }
+
   Future<void> signOut() => _auth.signOut();
 }
 

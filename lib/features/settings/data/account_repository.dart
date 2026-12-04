@@ -15,6 +15,10 @@ class AccountRepository {
   final NotificationService _notifications;
   final ProService _pro;
 
+  /// Apple asks for confirmation once per deletion, not again on the forced
+  /// retry after the open-balance warning.
+  bool _appleRevoked = false;
+
   Future<void> signOut() async {
     final uid = _auth.currentUser?.uid;
     if (uid != null) await _notifications.unregister(uid);
@@ -25,7 +29,15 @@ class AccountRepository {
   /// Store requirement: removes the user from households and deletes the account.
   /// Without [force] the server refuses while the user has an open balance and
   /// the households come back in `AppException.details['households']`.
+  ///
+  /// Apple tokens are revoked first, while the Firebase user still exists. If
+  /// the user then backs out at the open-balance warning the account stays and
+  /// the next Apple sign-in simply asks for consent again.
   Future<void> deleteAccount({bool force = false}) async {
+    if (!_appleRevoked) {
+      await _auth.revokeAppleSignIn();
+      _appleRevoked = true;
+    }
     try {
       await _functions.httpsCallable('deleteAccount').call<Object?>({'force': force});
     } on FirebaseFunctionsException catch (e) {
