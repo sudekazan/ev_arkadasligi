@@ -531,6 +531,14 @@
   "fixedAmountHelp": "Gider o gün otomatik oluşur.",
   "variableAmountHelp": "O gün \"tutar bekleniyor\" taslağı oluşur, ödeyen kişiye bildirim gider.",
   "variableAmount": "Değişken tutar",
+  "recurringPausedFree": "Duraklatıldı: ücretsiz planda ilk {limit} şablon çalışır",
+  "@recurringPausedFree": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "variableNoExact": "Değişken tutarda \"Tutar\" bölüşmesi kullanılamaz",
   "schedule": "Zamanlama",
   "dayOfMonth": "Ayın günü",

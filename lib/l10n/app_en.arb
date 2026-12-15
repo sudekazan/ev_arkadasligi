@@ -251,6 +251,7 @@
   "fixedAmountHelp": "The expense is created automatically on the day.",
   "variableAmountHelp": "An \"amount pending\" draft is created and the payer is notified.",
   "variableAmount": "Variable amount",
+  "recurringPausedFree": "Paused: the free plan runs the first {limit} templates",
   "variableNoExact": "\"By amount\" split is not available for variable amounts",
   "schedule": "Schedule",
   "dayOfMonth": "Day of month",

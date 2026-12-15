@@ -874,6 +874,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get variableAmount => 'Variable amount';
 
   @override
+  String recurringPausedFree(int limit) {
+    return 'Paused: the free plan runs the first $limit templates';
+  }
+
+  @override
   String get variableNoExact =>
       '\"By amount\" split is not available for variable amounts';
 

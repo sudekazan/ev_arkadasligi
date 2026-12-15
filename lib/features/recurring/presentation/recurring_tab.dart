@@ -11,6 +11,7 @@ import '../../../core/widgets/labels.dart';
 import '../../household/data/household_repository.dart';
 import '../../pro/data/pro_service.dart';
 import '../data/recurring_repository.dart';
+import '../domain/recurring_template.dart';
 
 class RecurringTab extends ConsumerWidget {
   const RecurringTab({super.key});
@@ -52,6 +53,7 @@ class RecurringTab extends ConsumerWidget {
             );
           }
           final activeCount = templates.where((t) => t.active).length;
+          final paused = pausedTemplateIds(templates, isPro: isPro);
           return ListView(
             padding: const EdgeInsets.only(bottom: 96),
             children: [
@@ -69,6 +71,7 @@ class RecurringTab extends ConsumerWidget {
                     l.recurrenceName(t.frequency),
                     l.nextRun(DateFormat.yMMMd(l.localeName).format(t.nextRunAt)),
                     if (!t.fixedAmount) l.variableAmount,
+                    if (paused.contains(t.id)) l.recurringPausedFree(ProLimits.freeRecurring),
                   ].join(' · ')),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,

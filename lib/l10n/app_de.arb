@@ -251,6 +251,7 @@
   "fixedAmountHelp": "Die Ausgabe wird am Stichtag automatisch erstellt.",
   "variableAmountHelp": "Ein Entwurf „Betrag ausstehend“ wird erstellt und der Zahler benachrichtigt.",
   "variableAmount": "Variabler Betrag",
+  "recurringPausedFree": "Pausiert: Im kostenlosen Plan laufen die ersten {limit} Vorlagen",
   "variableNoExact": "Die Aufteilung „Nach Betrag“ ist bei variablen Beträgen nicht verfügbar",
   "schedule": "Zeitplan",
   "dayOfMonth": "Tag im Monat",

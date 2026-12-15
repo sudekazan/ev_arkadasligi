@@ -875,6 +875,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get variableAmount => 'Değişken tutar';
 
   @override
+  String recurringPausedFree(int limit) {
+    return 'Duraklatıldı: ücretsiz planda ilk $limit şablon çalışır';
+  }
+
+  @override
   String get variableNoExact =>
       'Değişken tutarda \"Tutar\" bölüşmesi kullanılamaz';
 

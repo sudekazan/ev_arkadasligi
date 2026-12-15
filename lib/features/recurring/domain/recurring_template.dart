@@ -66,3 +66,14 @@ DateTime firstRunDate({
   final thisMonth = candidate(today.year, today.month);
   return thisMonth.isBefore(today) ? candidate(today.year, today.month + 1) : thisMonth;
 }
+
+/// Active templates the server skips on the free plan. Mirrors
+/// `runRecurringOnce` in functions/src/recurring.ts: only the first
+/// [freeRecurringLimit] active templates by `createdAt` run, so the others
+/// (e.g. after Pro ended) are shown as paused.
+Set<String> pausedTemplateIds(Iterable<RecurringTemplate> templates, {required bool isPro}) {
+  if (isPro) return const {};
+  final active = templates.where((t) => t.active).toList()
+    ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+  return {for (final t in active.skip(freeRecurringLimit)) t.id};
+}

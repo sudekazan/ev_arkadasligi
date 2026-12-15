@@ -1603,6 +1603,12 @@ abstract class AppLocalizations {
   /// **'Değişken tutar'**
   String get variableAmount;
 
+  /// No description provided for @recurringPausedFree.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duraklatıldı: ücretsiz planda ilk {limit} şablon çalışır'**
+  String recurringPausedFree(int limit);
+
   /// No description provided for @variableNoExact.
   ///
   /// In tr, this message translates to:

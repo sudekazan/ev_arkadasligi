@@ -883,6 +883,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get variableAmount => 'Variabler Betrag';
 
   @override
+  String recurringPausedFree(int limit) {
+    return 'Pausiert: Im kostenlosen Plan laufen die ersten $limit Vorlagen';
+  }
+
+  @override
   String get variableNoExact =>
       'Die Aufteilung „Nach Betrag“ ist bei variablen Beträgen nicht verfügbar';
 
