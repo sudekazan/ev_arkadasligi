@@ -58,6 +58,19 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   /// [authStateProvider] decides whether the verify row shows.
   bool? _needsVerification;
 
+  /// True while the server deletes the account (several seconds), so the
+  /// row shows progress and cannot be tapped twice.
+  bool _deleting = false;
+
+  Future<void> _callDelete({required bool force}) async {
+    setState(() => _deleting = true);
+    try {
+      await ref.read(accountRepositoryProvider).deleteAccount(force: force);
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -122,7 +135,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         destructive: true);
     if (!ok || !context.mounted) return;
     try {
-      await ref.read(accountRepositoryProvider).deleteAccount();
+      await _callDelete(force: false);
     } catch (e, s) {
       if (!context.mounted) return;
       final rows = e is AppException && e.code == AppErrorCode.balanceNotZero
@@ -171,7 +184,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     );
     if (insist != true || !context.mounted) return;
     try {
-      await ref.read(accountRepositoryProvider).deleteAccount(force: true);
+      await _callDelete(force: true);
     } catch (e, s) {
       if (context.mounted) showError(context, e, s);
     }
@@ -316,6 +329,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           ListTile(
             leading: Icon(Icons.delete_forever_outlined, color: Theme.of(context).colorScheme.error),
             title: Text(l.deleteAccount, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            trailing: _deleting
+                ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                : null,
+            enabled: !_deleting,
             onTap: () => _deleteAccount(context),
           ),
         ],
