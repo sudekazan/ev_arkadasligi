@@ -7,7 +7,10 @@ import 'package:go_router/go_router.dart';
 import '../core/widgets/feedback.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/auth/data/user_repository.dart';
+import '../features/household/data/household_repository.dart';
+import '../features/settings/data/notification_route.dart';
 import '../features/settings/data/notification_service.dart';
+import 'router.dart';
 import '../features/settings/data/settings_controller.dart';
 
 /// Bottom navigation with the four tabs: Ana sayfa, Giderler, Ev, Hesap.
@@ -22,6 +25,7 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> {
   StreamSubscription<Object?>? _messages;
+  StreamSubscription<Object?>? _opened;
 
   @override
   void initState() {
@@ -40,6 +44,8 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
     if (!mounted) return;
     final service = ref.read(notificationServiceProvider);
+    // Before register(), which can wait seconds for APNs on iOS.
+    _opened = service.openedMessages().listen((m) => _openFromNotification(m.data));
     final flags = ref.read(onceFlagsProvider);
     if (!flags.isSet(OnceFlags.askedNotifications)) {
       flags.set(OnceFlags.askedNotifications);
@@ -53,8 +59,30 @@ class _AppShellState extends ConsumerState<AppShell> {
     });
   }
 
+  /// Selects the notification's household, then shows its screen.
+  Future<void> _openFromNotification(Map<String, dynamic> data) async {
+    final target = notificationTarget(data);
+    if (target == null || !mounted) return;
+    final households = ref.read(userProfileProvider).value?.householdIds ?? const [];
+    // The user may have left that household since the push was sent.
+    if (!households.contains(target.householdId)) return;
+    await ref.read(selectedHouseholdProvider.notifier).select(target.householdId);
+    if (!mounted) return;
+    final router = GoRouter.of(context);
+    final detail = target.detail;
+    if (detail == null) {
+      router.go(Routes.home);
+    } else if (detail.startsWith(Routes.house)) {
+      router.go(detail);
+    } else {
+      router.go(Routes.home);
+      unawaited(router.push(detail));
+    }
+  }
+
   @override
   void dispose() {
+    unawaited(_opened?.cancel());
     unawaited(_messages?.cancel());
     super.dispose();
   }

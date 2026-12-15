@@ -9,15 +9,28 @@ import '../../recurring/presentation/recurring_tab.dart';
 import '../../shopping/presentation/shopping_tab.dart';
 import '../data/household_repository.dart';
 
+/// Tab indexes of [HouseScreen], for links such as chore notifications.
+abstract final class HouseTabs {
+  static const shopping = 0;
+  static const chores = 1;
+  static const recurring = 2;
+}
+
 /// "Ev" tab: shopping list, chores and recurring expenses.
 class HouseScreen extends ConsumerWidget {
-  const HouseScreen({super.key});
+  const HouseScreen({super.key, this.initialTab = HouseTabs.shopping});
+
+  final int initialTab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final household = ref.watch(currentHouseholdProvider).value;
     return DefaultTabController(
+      // A new key when a link asks for another tab, since the branch keeps
+      // this screen alive and initialIndex only applies once.
+      key: ValueKey(initialTab),
+      initialIndex: initialTab.clamp(0, 2),
       length: 3,
       child: Scaffold(
         appBar: AppBar(

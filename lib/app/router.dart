@@ -41,6 +41,7 @@ abstract final class Routes {
   static String expenseDetail(String id) => '/expenses/$id';
   static const settle = '/settle';
   static const house = '/house';
+  static String houseTab(int index) => '$house?tab=$index';
   static const houseSettings = '/house/settings';
   static const recurringNew = '/house/recurring/new';
   static String recurringEdit(String id) => '/house/recurring/$id';
@@ -139,7 +140,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [
             GoRoute(
               path: Routes.house,
-              builder: (_, _) => const HouseScreen(),
+              builder: (_, state) => HouseScreen(
+                  initialTab: int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? 0),
               routes: [
                 GoRoute(
                   path: 'settings',

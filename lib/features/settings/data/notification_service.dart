@@ -24,6 +24,18 @@ class NotificationService {
   /// Messages received while the app is open (shown as a snackbar).
   Stream<RemoteMessage> get foregroundMessages => _foreground.stream;
 
+  /// Notifications the user tapped: the one that launched the app (once),
+  /// then any tapped while it was in the background.
+  Stream<RemoteMessage> openedMessages() async* {
+    try {
+      final initial = await FirebaseMessaging.instance.getInitialMessage();
+      if (initial != null) yield initial;
+    } catch (e, s) {
+      reportError(e, s);
+    }
+    yield* FirebaseMessaging.onMessageOpenedApp;
+  }
+
   Future<bool> requestPermission() async {
     try {
       final settings = await FirebaseMessaging.instance.requestPermission();
