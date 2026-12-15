@@ -149,7 +149,7 @@ Kodu ve `ios/Runner/Runner.entitlements` hazır. Gerekenler:
 - [x] *(Prod'da ikisi de açılıyor, 2026-12-04.)* Gizlilik ve koşul sayfaları `https://<prod-proje>.web.app/privacy` ve `/terms` adreslerinde açılıyor; uygulamadaki Hesap sekmesinden ulaşılabiliyor.
 - [ ] Hesap silme gerçek projede çalışıyor (Apple ve Google bunu zorunlu tutuyor).
 - [ ] Crashlytics'te bir test çökmesi görünüyor; Analytics'te `expense_added` olayı geliyor.
-- [ ] Bütçe uyarısı ve fiş okuma kotaları (ücretsiz 5, Pro 200) beklenen şekilde çalışıyor.
+- [ ] Fiş okuma kotaları (ücretsiz 5, Pro 200) beklenen şekilde çalışıyor.
 
 ## Analiz sonrası elle adımlar
 
