@@ -8,6 +8,7 @@ import '../../../app/router.dart';
 import '../../../core/analytics/analytics_service.dart';
 import '../../../core/firebase/app_error.dart';
 import '../../../core/firebase/firebase_providers.dart';
+import '../../../core/firebase/queued_write.dart';
 import '../../../core/money/money.dart';
 import '../../../core/money/split_calculator.dart';
 import '../../../core/widgets/common_widgets.dart';
@@ -264,17 +265,21 @@ class _ExpenseEditScreenState extends ConsumerState<ExpenseEditScreen> {
     );
     setState(() => _saving = true);
     try {
-      await repo.saveExpense(household.id, expense, actorUid: uid, existing: _existing);
+      var outcome = await saveOrQueue(
+          repo.saveExpense(household.id, expense, actorUid: uid, existing: _existing));
       if (_existing == null) {
         ref.read(analyticsProvider).expenseAdded(expense.splitType.name, expense.category.name);
       }
       final shoppingIds = widget.draft?.shoppingItemIds ?? const [];
       if (shoppingIds.isNotEmpty) {
-        await ref
+        final converted = await saveOrQueue(ref
             .read(shoppingRepositoryProvider)
-            .markConverted(household.id, shoppingIds, uid: uid, expenseId: expense.id);
+            .markConverted(household.id, shoppingIds, uid: uid, expenseId: expense.id));
+        if (converted == WriteOutcome.queued) outcome = WriteOutcome.queued;
       }
       if (!mounted) return;
+      // Offline the expense waits in the local queue; close instead of spinning.
+      if (outcome == WriteOutcome.queued) showMessage(context, l.savedOffline);
       final flags = ref.read(onceFlagsProvider);
       if (_existing == null && !flags.isSet(OnceFlags.proIntroShown)) {
         flags.set(OnceFlags.proIntroShown);

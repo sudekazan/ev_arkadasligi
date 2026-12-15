@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/firebase/firebase_providers.dart';
+import '../../../core/firebase/queued_write.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../../core/widgets/feedback.dart';
@@ -61,7 +62,7 @@ class _SettleScreenState extends ConsumerState<SettleScreen> {
     final now = ref.read(clockProvider)();
     setState(() => _saving = true);
     try {
-      await ref.read(expenseRepositoryProvider).addSettlement(
+      final outcome = await saveOrQueue(ref.read(expenseRepositoryProvider).addSettlement(
             hid,
             Settlement(
               id: '',
@@ -73,9 +74,10 @@ class _SettleScreenState extends ConsumerState<SettleScreen> {
               createdBy: uid,
               createdAt: now,
             ),
-          );
+          ));
       if (mounted) {
-        showMessage(context, context.l10n.paymentRecorded);
+        final l = context.l10n;
+        showMessage(context, outcome == WriteOutcome.queued ? l.savedOffline : l.paymentRecorded);
         context.pop();
       }
     } catch (e, s) {

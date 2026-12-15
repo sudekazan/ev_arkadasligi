@@ -482,6 +482,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get paymentRecorded => 'Ödeme kaydedildi.';
 
   @override
+  String get savedOffline =>
+      'Kaydedildi. İnternet gelince ev arkadaşlarına da gidecek.';
+
+  @override
   String get samePersonError => 'Kimden ve kime aynı kişi olamaz';
 
   @override

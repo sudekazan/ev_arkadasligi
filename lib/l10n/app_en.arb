@@ -139,6 +139,7 @@
   "noIbanYet": "{name} hasn't added an IBAN yet.",
   "markAsPaid": "Mark as paid",
   "paymentRecorded": "Payment recorded.",
+  "savedOffline": "Saved. Your housemates will see it once you're back online.",
   "samePersonError": "From and to can't be the same person",
   "paymentMustInvolveYou": "You can only record payments you are part of",
   "addExpense": "Add expense",

@@ -139,6 +139,7 @@
   "noIbanYet": "{name} hat noch keine IBAN hinterlegt.",
   "markAsPaid": "Als bezahlt markieren",
   "paymentRecorded": "Zahlung erfasst.",
+  "savedOffline": "Gespeichert. Deine Mitbewohner sehen es, sobald du wieder online bist.",
   "samePersonError": "Von und An dürfen nicht dieselbe Person sein",
   "paymentMustInvolveYou": "Du kannst nur Zahlungen erfassen, an denen du beteiligt bist",
   "addExpense": "Ausgabe hinzufügen",

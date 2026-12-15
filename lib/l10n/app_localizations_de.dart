@@ -487,6 +487,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get paymentRecorded => 'Zahlung erfasst.';
 
   @override
+  String get savedOffline =>
+      'Gespeichert. Deine Mitbewohner sehen es, sobald du wieder online bist.';
+
+  @override
   String get samePersonError => 'Von und An dürfen nicht dieselbe Person sein';
 
   @override

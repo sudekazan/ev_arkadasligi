@@ -297,6 +297,7 @@
   },
   "markAsPaid": "Ödeme yapıldı",
   "paymentRecorded": "Ödeme kaydedildi.",
+  "savedOffline": "Kaydedildi. İnternet gelince ev arkadaşlarına da gidecek.",
   "samePersonError": "Kimden ve kime aynı kişi olamaz",
   "paymentMustInvolveYou": "Yalnızca kendi ödemelerini kaydedebilirsin",
   "addExpense": "Gider ekle",

@@ -931,6 +931,12 @@ abstract class AppLocalizations {
   /// **'Ödeme kaydedildi.'**
   String get paymentRecorded;
 
+  /// No description provided for @savedOffline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedildi. İnternet gelince ev arkadaşlarına da gidecek.'**
+  String get savedOffline;
+
   /// No description provided for @samePersonError.
   ///
   /// In tr, this message translates to:
