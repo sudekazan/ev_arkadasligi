@@ -1105,7 +1105,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get proFreeForever => 'Gider ekleme her planda sınırsız ve ücretsiz.';
 
   @override
-  String get proBenefitHouseholds => 'Sınırsız ev';
+  String get proBenefitHouseholds => 'Sınırsız ev (abonelik sahibine)';
 
   @override
   String get proBenefitRecurring => 'Sınırsız tekrarlayan gider şablonu';
@@ -1124,6 +1124,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get proBenefitShared => 'Evdeki herkes için geçerli';
+
+  @override
+  String get proOwnPlanNote =>
+      'Evdeki Pro özellikleri sende zaten açık. Kendi aboneliğin yalnızca yeni ev açma ya da başka bir eve katılma hakkı ekler.';
 
   @override
   String get planMonthly => 'Aylık';

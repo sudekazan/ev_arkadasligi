@@ -111,6 +111,7 @@ class _ProScreenState extends ConsumerState<ProScreen> {
     final l = context.l10n;
     final theme = Theme.of(context);
     final isPro = ref.watch(householdIsProProvider);
+    final hasOwnPro = ref.watch(userHasProProvider);
     final household = ref.watch(currentHouseholdProvider).value;
     final offer = ref.watch(_offerProvider);
     final benefits = [
@@ -152,15 +153,23 @@ class _ProScreenState extends ConsumerState<ProScreen> {
               title: Text(text),
             ),
           const SizedBox(height: 16),
-          if (isPro)
+          if (isPro || hasOwnPro)
             Card(
               child: ListTile(
                 leading: const Icon(Icons.verified),
                 title: Text(l.proActive),
                 subtitle: Text(l.proActiveFor(household?.name ?? '')),
               ),
-            )
-          else
+            ),
+          // Pro paid by a housemate: the household-count limit follows the
+          // user's own subscription (CLAUDE.md, 2026-10-26), so still offer it.
+          if (isPro && !hasOwnPro)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text(l.proOwnPlanNote,
+                  style: theme.textTheme.bodySmall, textAlign: TextAlign.center),
+            ),
+          if (!hasOwnPro)
             offer.when(
               data: (offer) {
                 final list = offer.packages;

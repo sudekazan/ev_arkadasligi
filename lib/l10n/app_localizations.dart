@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1978,7 +1975,7 @@ abstract class AppLocalizations {
   /// No description provided for @proBenefitHouseholds.
   ///
   /// In tr, this message translates to:
-  /// **'Sınırsız ev'**
+  /// **'Sınırsız ev (abonelik sahibine)'**
   String get proBenefitHouseholds;
 
   /// No description provided for @proBenefitRecurring.
@@ -2010,6 +2007,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Evdeki herkes için geçerli'**
   String get proBenefitShared;
+
+  /// No description provided for @proOwnPlanNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Evdeki Pro özellikleri sende zaten açık. Kendi aboneliğin yalnızca yeni ev açma ya da başka bir eve katılma hakkı ekler.'**
+  String get proOwnPlanNote;
 
   /// No description provided for @planMonthly.
   ///

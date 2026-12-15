@@ -57,7 +57,7 @@ Evi oluştur, 6 haneli davet kodunu ev arkadaşlarınla paylaş, hepsi bu.
 
 ÖDEŞELİM PRO
 Pro'yu evde bir kişi alır, evdeki herkes yararlanır. Aboneliği de bölüşün!
-• Sınırsız ev
+• Sınırsız ev (abonelik sahibine)
 • Sınırsız tekrarlayan gider
 • Ayda 200 fiş okuma
 • Tüm geçmişin kategori raporları
@@ -132,7 +132,7 @@ Create your house, share the 6-character invite code with your housemates, and y
 
 ÖDEŞELİM PRO
 One person subscribes, the whole house benefits. Split the subscription too!
-• Unlimited houses
+• Unlimited houses (for the subscriber)
 • Unlimited recurring expenses
 • 200 receipt scans a month
 • Category reports for your full history
@@ -207,7 +207,7 @@ WG erstellen, den 6-stelligen Einladungscode mit deinen Mitbewohnern teilen, fer
 
 ÖDEŞELIM PRO
 Eine Person abonniert, die ganze WG profitiert. Teilt euch auch das Abo!
-• Unbegrenzt WGs
+• Unbegrenzt WGs (für die Person mit dem Abo)
 • Unbegrenzt wiederkehrende Ausgaben
 • 200 Belegscans im Monat
 • Kategorieberichte für den gesamten Verlauf

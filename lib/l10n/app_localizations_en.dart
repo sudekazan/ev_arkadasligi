@@ -1110,7 +1110,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Adding expenses is unlimited and free on every plan.';
 
   @override
-  String get proBenefitHouseholds => 'Unlimited households';
+  String get proBenefitHouseholds =>
+      'Unlimited households (for the subscriber)';
 
   @override
   String get proBenefitRecurring => 'Unlimited recurring templates';
@@ -1129,6 +1130,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get proBenefitShared => 'Works for everyone in the household';
+
+  @override
+  String get proOwnPlanNote =>
+      'Pro features in this household are already on for you. Your own subscription only adds the right to create or join more households.';
 
   @override
   String get planMonthly => 'Monthly';

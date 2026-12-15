@@ -1120,7 +1120,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ausgaben eintragen ist in jedem Plan unbegrenzt und kostenlos.';
 
   @override
-  String get proBenefitHouseholds => 'Unbegrenzt WGs';
+  String get proBenefitHouseholds =>
+      'Unbegrenzt WGs (für die Person mit dem Abo)';
 
   @override
   String get proBenefitRecurring => 'Unbegrenzt wiederkehrende Vorlagen';
@@ -1139,6 +1140,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get proBenefitShared => 'Gilt für alle in der WG';
+
+  @override
+  String get proOwnPlanNote =>
+      'Die Pro-Funktionen dieser WG sind für dich schon aktiv. Ein eigenes Abo erlaubt dir zusätzlich nur, weitere WGs zu gründen oder ihnen beizutreten.';
 
   @override
   String get planMonthly => 'Monatlich';

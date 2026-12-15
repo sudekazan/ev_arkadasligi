@@ -758,7 +758,7 @@
   "proTitle": "Ödeşelim Pro",
   "proSubtitle": "Bir kişi alır, evdeki herkes kullanır. Aboneliği de bölüşün!",
   "proFreeForever": "Gider ekleme her planda sınırsız ve ücretsiz.",
-  "proBenefitHouseholds": "Sınırsız ev",
+  "proBenefitHouseholds": "Sınırsız ev (abonelik sahibine)",
   "proBenefitRecurring": "Sınırsız tekrarlayan gider şablonu",
   "proBenefitReceipts": "Ayda {count} fiş okuma",
   "@proBenefitReceipts": {
@@ -771,6 +771,7 @@
   "proBenefitReports": "Tüm geçmişte kategori raporları ve aylık özet",
   "proBenefitCsv": "CSV dışa aktarma",
   "proBenefitShared": "Evdeki herkes için geçerli",
+  "proOwnPlanNote": "Evdeki Pro özellikleri sende zaten açık. Kendi aboneliğin yalnızca yeni ev açma ya da başka bir eve katılma hakkı ekler.",
   "planMonthly": "Aylık",
   "planAnnual": "Yıllık",
   "trialDays": "{days} gün ücretsiz dene",
