@@ -8,6 +8,17 @@ import 'package:image_picker/image_picker.dart';
 import '../../../core/firebase/firebase_providers.dart';
 import '../../expenses/domain/expense.dart';
 
+/// The receipt date when it is believable: not after [now] (one day of slack
+/// for time zones) and at most a year old. The model sometimes misreads the
+/// year; a wrong date would put the expense in the wrong month and fall
+/// outside the date picker, so the form keeps today instead.
+DateTime? plausibleReceiptDate(DateTime? date, DateTime now) {
+  if (date == null) return null;
+  if (date.isAfter(now.add(const Duration(days: 1)))) return null;
+  if (date.isBefore(now.subtract(const Duration(days: 365)))) return null;
+  return date;
+}
+
 /// Result of `scanReceipt`; every field may be missing.
 class ScannedReceipt {
   const ScannedReceipt({

@@ -202,7 +202,8 @@ class _ExpenseEditScreenState extends ConsumerState<ExpenseEditScreen> {
           _amount.text = Money.toInput(r.totalMinor!, locale: l.localeName);
         }
         if (r.merchant != null && _description.text.isEmpty) _description.text = r.merchant!;
-        if (r.date != null) _date = r.date!;
+        final date = plausibleReceiptDate(r.date, ref.read(clockProvider)());
+        if (date != null) _date = date;
         // Only replace the default; a category the user picked stays. Rent is
         // never suggested, so no rent shares need applying here.
         if (r.category != null && _category == ExpenseCategory.other) _category = r.category!;
