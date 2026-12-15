@@ -3,13 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/analytics/analytics_service.dart';
 import '../../../core/firebase/app_error.dart';
+import '../../../core/utils/legal_links.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../household/data/household_repository.dart';
 import '../data/pro_service.dart';
 import '../domain/savings.dart';
+import '../domain/trial.dart';
 
 /// Store price (the only double) converted to integer minor units at once.
 int _minor(Package p) => (p.storeProduct.price * 100).round();
@@ -26,9 +29,24 @@ int _yearlySavePercent(List<Package> list) {
   return savingsPercent(monthlyMinor: _minor(monthly), annualMinor: _minor(annual));
 }
 
-final _packagesProvider = FutureProvider.autoDispose<List<Package>>(
-  (ref) => ref.watch(proServiceProvider).packages(),
-);
+/// The store's plans and which of them still offer this user a free trial.
+class _Offer {
+  const _Offer(this.packages, this.trialIds);
+
+  final List<Package> packages;
+  final Set<String> trialIds;
+
+  /// Trial days for [p], or null when the user gets no trial on it.
+  int? trialDays(Package p) => trialIds.contains(p.storeProduct.identifier)
+      ? freeTrialDays(p.storeProduct.introductoryPrice)
+      : null;
+}
+
+final _offerProvider = FutureProvider.autoDispose<_Offer>((ref) async {
+  final service = ref.watch(proServiceProvider);
+  final packages = await service.packages();
+  return _Offer(packages, await service.trialEligibleProductIds(packages));
+});
 
 /// Benefits, monthly / annual packages (prices from the store), restore.
 class ProScreen extends ConsumerStatefulWidget {
@@ -94,7 +112,7 @@ class _ProScreenState extends ConsumerState<ProScreen> {
     final theme = Theme.of(context);
     final isPro = ref.watch(householdIsProProvider);
     final household = ref.watch(currentHouseholdProvider).value;
-    final packages = ref.watch(_packagesProvider);
+    final offer = ref.watch(_offerProvider);
     final benefits = [
       ('🏠', l.proBenefitHouseholds),
       ('🔁', l.proBenefitRecurring),
@@ -143,8 +161,9 @@ class _ProScreenState extends ConsumerState<ProScreen> {
               ),
             )
           else
-            packages.when(
-              data: (list) {
+            offer.when(
+              data: (offer) {
+                final list = offer.packages;
                 _selected ??= list.first.identifier;
                 final selected = list.firstWhere((p) => p.identifier == _selected);
                 final savePercent = _yearlySavePercent(list);
@@ -158,15 +177,14 @@ class _ProScreenState extends ConsumerState<ProScreen> {
                           package: p,
                           selected: p.identifier == _selected,
                           savePercent: savePercent,
+                          trialDays: offer.trialDays(p),
                           onTap: () => setState(() => _selected = p.identifier),
                         ),
                       ),
                     const SizedBox(height: 8),
                     FilledButton(
                       onPressed: _busy ? null : () => _purchase(selected),
-                      child: Text(selected.packageType == PackageType.annual
-                          ? l.startTrial
-                          : l.subscribe),
+                      child: Text(offer.trialDays(selected) != null ? l.startTrial : l.subscribe),
                     ),
                   ],
                 );
@@ -178,7 +196,7 @@ class _ProScreenState extends ConsumerState<ProScreen> {
                   children: [
                     Text(l.storeUnavailable, textAlign: TextAlign.center),
                     TextButton(
-                      onPressed: () => ref.invalidate(_packagesProvider),
+                      onPressed: () => ref.invalidate(_offerProvider),
                       child: Text(l.retry),
                     ),
                   ],
@@ -189,6 +207,20 @@ class _ProScreenState extends ConsumerState<ProScreen> {
           TextButton(onPressed: _busy ? null : _restore, child: Text(l.restorePurchases)),
           Text(l.subscriptionTerms,
               style: theme.textTheme.bodySmall, textAlign: TextAlign.center),
+          // App Store 3.1.2: the paywall itself links the terms and privacy policy.
+          Wrap(
+            alignment: WrapAlignment.center,
+            children: [
+              TextButton(
+                onPressed: () => launchUrl(LegalLinks.terms),
+                child: Text(l.termsOfUse),
+              ),
+              TextButton(
+                onPressed: () => launchUrl(LegalLinks.privacy),
+                child: Text(l.privacyPolicy),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -200,6 +232,7 @@ class _PackageCard extends StatelessWidget {
     required this.package,
     required this.selected,
     required this.savePercent,
+    required this.trialDays,
     required this.onTap,
   });
 
@@ -208,6 +241,9 @@ class _PackageCard extends StatelessWidget {
 
   /// Yearly saving in percent; the badge is hidden when 0.
   final int savePercent;
+
+  /// Free trial the user still gets on this plan; null hides the line.
+  final int? trialDays;
   final VoidCallback onTap;
 
   @override
@@ -238,7 +274,8 @@ class _PackageCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(annual ? l.planAnnual : l.planMonthly, style: theme.textTheme.titleMedium),
-                    if (annual) Text(l.trialDays(7), style: theme.textTheme.bodySmall),
+                    if (trialDays != null)
+                      Text(l.trialDays(trialDays!), style: theme.textTheme.bodySmall),
                   ],
                 ),
               ),

@@ -8,9 +8,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/router.dart';
 import '../../../core/firebase/app_error.dart';
-import '../../../core/firebase/firebase_env.dart';
 import '../../../core/money/money.dart';
 import '../../../core/utils/iban.dart';
+import '../../../core/utils/legal_links.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/labels.dart';
@@ -23,12 +23,6 @@ import '../../pro/data/pro_service.dart';
 import '../../reports/data/csv_export.dart';
 import '../data/account_repository.dart';
 import '../data/settings_controller.dart';
-
-/// Hosted on Firebase Hosting (hosting/public).
-String get _hostingBase =>
-    'https://${FirebaseEnv.isDemo ? FirebaseEnv.demoProjectId : FirebaseEnv.projectId}.web.app';
-String get _privacyUrl => '$_hostingBase/privacy';
-String get _termsUrl => '$_hostingBase/terms';
 
 class _OpenBalance {
   const _OpenBalance(this.name, this.currency, this.balanceMinor);
@@ -306,12 +300,12 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           ListTile(
             leading: const Icon(Icons.privacy_tip_outlined),
             title: Text(l.privacyPolicy),
-            onTap: () => launchUrl(Uri.parse(_privacyUrl)),
+            onTap: () => launchUrl(LegalLinks.privacy),
           ),
           ListTile(
             leading: const Icon(Icons.description_outlined),
             title: Text(l.termsOfUse),
-            onTap: () => launchUrl(Uri.parse(_termsUrl)),
+            onTap: () => launchUrl(LegalLinks.terms),
           ),
           const Divider(height: 32),
           ListTile(

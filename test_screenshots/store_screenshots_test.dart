@@ -298,18 +298,27 @@ Widget _appWith(StoreData data, Widget screen, int? tab) {
 /// The store's plans as RevenueCat returns them. Sample prices for the review
 /// screenshot only; they match the store panel (CLAUDE.md, 2026-11-04).
 class _FakePro implements ProService {
-  static Package _plan(String id, PackageType type, double price, String label) => Package(
-    id,
-    type,
-    StoreProduct(id, '', 'Ödeşelim Pro', price, label, 'TRY'),
-    const PresentedOfferingContext('default', null, null),
-  );
+  static Package _plan(String id, PackageType type, double price, String label,
+          {IntroductoryPrice? intro}) =>
+      Package(
+        id,
+        type,
+        StoreProduct(id, '', 'Ödeşelim Pro', price, label, 'TRY', introductoryPrice: intro),
+        const PresentedOfferingContext('default', null, null),
+      );
+
+  /// The yearly plan's 1-week free trial (MANUAL_STEPS, store products).
+  static const _weekTrial = IntroductoryPrice(0, '₺0,00', 'P1W', 1, PeriodUnit.week, 1);
 
   @override
   Future<List<Package>> packages() async => [
-    _plan(r'$rc_annual', PackageType.annual, 549.99, '₺549,99'),
+    _plan(r'$rc_annual', PackageType.annual, 549.99, '₺549,99', intro: _weekTrial),
     _plan(r'$rc_monthly', PackageType.monthly, 79.99, '₺79,99'),
   ];
+
+  @override
+  Future<Set<String>> trialEligibleProductIds(List<Package> packages) async =>
+      {r'$rc_annual'};
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
