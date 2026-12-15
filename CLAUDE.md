@@ -44,3 +44,5 @@ GitHub'a her gönderimde testler Actions'ta çalışır (`.github/workflows/test
 - 2026-11-16: Ömür boyu satın alma 1.1'e kaldı (sunucu süresiz satın almayı zaten Pro sayıyor; Pro ekranı yalnızca aylık/yıllık gösteriyor).
 - 2026-12-04: Uygulama şimdilik yalnızca App Store'da yayınlanır; Android adımları (Play Console, Android ürünleri, Play Integrity) bekletilir.
 - 2026-12-04: Hesap silinirken Apple ile giriş izni iptal edilir (App Store 5.1.1(v)); kullanıcı silmeden önce Apple ile bir kez daha onay verir.
+- 2026-12-15: Ev arkadaşının Pro'su olan evde Pro ekranı kendi aboneliğini de sunar; "Sınırsız ev" yalnızca abonelik sahibine (mağaza metni dahil).
+- 2026-12-15: İnternet yokken gider ve ödeme kaydı en fazla 4 sn sunucuyu bekler; sonra kayıt telefonda sırada kalır, ekran kapanır (`saveOrQueue`).
