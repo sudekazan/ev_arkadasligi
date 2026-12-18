@@ -46,3 +46,4 @@ GitHub'a her gönderimde testler Actions'ta çalışır (`.github/workflows/test
 - 2026-12-04: Hesap silinirken Apple ile giriş izni iptal edilir (App Store 5.1.1(v)); kullanıcı silmeden önce Apple ile bir kez daha onay verir.
 - 2026-12-15: Ev arkadaşının Pro'su olan evde Pro ekranı kendi aboneliğini de sunar; "Sınırsız ev" yalnızca abonelik sahibine (mağaza metni dahil).
 - 2026-12-15: İnternet yokken gider ve ödeme kaydı en fazla 4 sn sunucuyu bekler; sonra kayıt telefonda sırada kalır, ekran kapanır (`saveOrQueue`).
+- 2026-12-18: Hesap silinirken uygulama profil belgesini yeniden oluşturmaz (`stopCreatingProfile`); sunucu belgeyi hesap silindikten sonra bir kez daha siler (6 ve öncesi derlemeler için).
