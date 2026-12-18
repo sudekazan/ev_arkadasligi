@@ -69,6 +69,9 @@ export const deleteAccount = onCall(
     await db.recursiveDelete(userRef);
     await db.collection("usage").doc(uid).delete();
     await getAuth().deleteUser(uid);
+    // Builds up to 6 rewrite the profile as soon as they see it gone (their
+    // sign-in token stays valid for a while), so remove it once more.
+    await db.recursiveDelete(userRef);
     try {
       await deleteSubscriber(uid);
     } catch (err) {

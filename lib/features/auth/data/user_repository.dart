@@ -13,7 +13,18 @@ class UserRepository {
   final FirebaseFirestore _db;
   final FirebaseAuth _auth;
 
+  /// The account being deleted; its profile must not come back.
+  String? _deletingUid;
+
   DocumentReference<Map<String, dynamic>> _doc(String uid) => _db.collection('users').doc(uid);
+
+  /// While the account is deleted, the server removes the profile before the
+  /// sign-in itself, and the phone's sign-in stays valid for a while. Without
+  /// this, [watch] would see the missing profile and write it again.
+  void stopCreatingProfile(String uid) => _deletingUid = uid;
+
+  /// Deletion failed or was refused: the account is still there.
+  void resumeCreatingProfile() => _deletingUid = null;
 
   /// Streams the profile, creating it on first sign-in.
   Stream<AppUser?> watch(String uid) async* {
@@ -21,7 +32,7 @@ class UserRepository {
       // A doc without createdAt holds only the registration name (see
       // setDisplayName) and still needs the default fields.
       if (!snap.exists || !snap.data()!.containsKey('createdAt')) {
-        if (!snap.metadata.isFromCache) await _create(uid);
+        if (!snap.metadata.isFromCache && uid != _deletingUid) await _create(uid);
         continue;
       }
       yield AppUser.fromJson(docWithId(snap));

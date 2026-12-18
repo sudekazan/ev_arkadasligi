@@ -4,14 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/firebase/app_error.dart';
 import '../../../core/firebase/firebase_providers.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../auth/data/user_repository.dart';
 import '../../pro/data/pro_service.dart';
 import 'notification_service.dart';
 
 class AccountRepository {
-  AccountRepository(this._functions, this._auth, this._notifications, this._pro);
+  AccountRepository(this._functions, this._auth, this._users, this._notifications, this._pro);
 
   final FirebaseFunctions _functions;
   final AuthRepository _auth;
+  final UserRepository _users;
   final NotificationService _notifications;
   final ProService _pro;
 
@@ -38,15 +40,21 @@ class AccountRepository {
       await _auth.revokeAppleSignIn();
       _appleRevoked = true;
     }
+    final uid = _auth.currentUser?.uid;
+    if (uid != null) _users.stopCreatingProfile(uid);
     try {
       await _functions.httpsCallable('deleteAccount').call<Object?>({'force': force});
     } on FirebaseFunctionsException catch (e) {
+      _users.resumeCreatingProfile();
       if (e.message == 'balance-not-zero') {
         throw AppException(
           AppErrorCode.balanceNotZero,
           details: e.details is Map ? Map<String, Object?>.from(e.details as Map) : null,
         );
       }
+      rethrow;
+    } catch (_) {
+      _users.resumeCreatingProfile();
       rethrow;
     }
     await _pro.logOut();
@@ -58,6 +66,7 @@ final accountRepositoryProvider = Provider<AccountRepository>(
   (ref) => AccountRepository(
     ref.watch(functionsProvider),
     ref.watch(authRepositoryProvider),
+    ref.watch(userRepositoryProvider),
     ref.watch(notificationServiceProvider),
     ref.watch(proServiceProvider),
   ),
