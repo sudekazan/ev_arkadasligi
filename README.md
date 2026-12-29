@@ -13,21 +13,21 @@ Görsellerdeki kişiler ve tutarlar örnektir. Uygulamada tekrarlayan giderler, 
 ## Mimari
 
 ```mermaid
-flowchart LR
-  App["Flutter uygulaması<br/>(Riverpod, go_router)"]
-  DB[("Firestore<br/>+ telefondaki kopyası")]
-  St[("Storage<br/>fiş fotoğrafları")]
+flowchart TD
+  App["Flutter uygulaması"]
+  DB["Firestore<br/>(telefonda kopyası var)"]
   Fn["Cloud Functions<br/>(TypeScript)"]
+  St["Storage<br/>fiş fotoğrafları"]
   RC["RevenueCat<br/>abonelik"]
   AI["OpenRouter → Gemini<br/>fiş okuma"]
-  App <-->|"güvenlik kuralları"| DB
-  App --> St
+  App -->|"güvenlik kuralları"| DB
   App -->|"davet, fiş, hesap silme"| Fn
-  Fn <--> DB
-  Fn --> St
-  Fn <--> RC
-  Fn --> AI
+  App --> St
   App --> RC
+  Fn --> DB
+  Fn --> St
+  Fn --> RC
+  Fn --> AI
 ```
 
 ## Üç zor karar
