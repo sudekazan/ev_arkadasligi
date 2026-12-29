@@ -1,88 +1,73 @@
 # Ödeşelim
 
-Ev arkadaşlarının kira, fatura ve market giderlerini adil bölüştüren Flutter + Firebase uygulaması. Ürün ve mimari kararları [PLAN.md](PLAN.md) dosyasında.
+Ev arkadaşlarının kira, fatura ve market giderlerini kuruşu kuruşuna bölüştüren ve kimin kime ne kadar borçlu olduğunu tek bakışta gösteren iPhone uygulaması.
 
-## Gereksinimler
+**Durum:** Sürüm 1.0 · App Store: [Sude dolduracak] · [Web sitesi](https://odeselimapp.web.app) · Türkçe, İngilizce, Almanca
 
-- Flutter (kararlı kanal), Xcode ve/veya Android Studio
-- Node.js 22 ve `firebase-tools`
-- **Java 21+**: Firebase Emulator için gerekli. Android Studio'nun JDK'sı da olur:
-  ```bash
-  export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
-  ```
+| Kim kime borçlu | Kirayı paya göre böl | Fişten gider oluştur |
+| --- | --- | --- |
+| <img src="docs/images/ana-ekran.png" width="230" alt="Ana ekran: net borç ve kimin kime ödeyeceği"> | <img src="docs/images/kira-bolusme.png" width="230" alt="Gider ekleme: kiranın paylara göre bölünmesi"> | <img src="docs/images/fis-okuma.png" width="230" alt="Gider ayrıntısı: kişi payları ve fiş kalemleri"> |
 
-## Yerelde çalıştırma (gerçek Firebase projesi gerekmez)
+Görsellerdeki kişiler ve tutarlar örnektir. Uygulamada tekrarlayan giderler, ortak alışveriş listesi ve ev işi sırası da var.
 
-Uygulama `--dart-define` verilmeden açılırsa `demo-evkasa` demo projesine ve yerel emulator'lara bağlanır.
+## Mimari
 
-```bash
-cd functions && npm install && npm run build && cd ..
+```mermaid
+flowchart LR
+  App["Flutter uygulaması<br/>(Riverpod, go_router)"]
+  DB[("Firestore<br/>+ telefondaki kopyası")]
+  St[("Storage<br/>fiş fotoğrafları")]
+  Fn["Cloud Functions<br/>(TypeScript)"]
+  RC["RevenueCat<br/>abonelik"]
+  AI["OpenRouter → Gemini<br/>fiş okuma"]
+  App <-->|"güvenlik kuralları"| DB
+  App --> St
+  App -->|"davet, fiş, hesap silme"| Fn
+  Fn <--> DB
+  Fn --> St
+  Fn <--> RC
+  Fn --> AI
+  App --> RC
 ```
 
+## Üç zor karar
+
+**1. Kalan kuruş kime yazılır?** 100 lira 3 kişiye tam bölünmez. Tutarlar ondalıklı sayı yerine kuruş cinsinden tam sayı olarak tutulur. Herkesin payı aşağı yuvarlanır, artan kuruşlar kesirli kısmı en büyük olandan başlayarak birer birer dağıtılır. Eşitlikte kullanıcı kimliği alfabetik olarak önce gelen alır: 33,34 + 33,33 + 33,33. Böylece payların toplamı her zaman tutara eşittir ve aynı gider her telefonda aynı sonucu verir. Kod: [`split_calculator.dart`](lib/core/money/split_calculator.dart).
+
+**2. İnternet yokken kayıt ne olur?** Firestore kaydı hemen telefona yazar, ama sunucu onayı bağlantı gelene kadar gelmez. Onayı süresiz beklersek ekran takılır, kullanıcı gideri ikinci kez ekleyebilir. Bu yüzden gider ve ödeme ekranları en fazla 4 saniye bekler; sonra kaydı sırada bırakıp kapanır ve bunu kullanıcıya söyler. Kod: [`queued_write.dart`](lib/core/firebase/queued_write.dart).
+
+**3. Kimin Pro olduğuna kim karar verir?** RevenueCat'in bildirimleri geç ya da sırasız gelebilir. Sunucu bu yüzden bildirimin içeriğine güvenmez; onu yalnızca "bir şey değişti" işareti sayar ve güncel durumu RevenueCat'e sorar. Kod: [`billing.ts`](functions/src/billing.ts), [`revenuecat.ts`](functions/src/revenuecat.ts).
+
+## Kurulum
+
+Flutter, Node.js 22, Java 21+ ve `firebase-tools` gerekir. Gerçek bir Firebase projesi gerekmez; uygulama varsayılan olarak yerel emulator'lara bağlanır.
+
 ```bash
+npm --prefix functions install && npm --prefix functions run build
 firebase emulators:start --project demo-evkasa
+flutter run   # ayrı bir terminalde
 ```
 
-```bash
-flutter run
-```
-
-Emulator arayüzü: http://localhost:4000. Android emulator'ü bilgisayara `10.0.2.2` üzerinden bağlanır; gerçek telefon için `env/emulator.example.json` dosyasındaki `EMULATOR_HOST` alanına bilgisayarın yerel IP'sini yazıp `--dart-define-from-file` ile ver.
-
-Gerçek projeyle çalıştırmak için [docs/MANUAL_STEPS.md](docs/MANUAL_STEPS.md) dosyasını izle, ardından:
-
-```bash
-flutter run --dart-define-from-file=env/dev.json
-```
+Gerçek projeyle çalıştırma, klasör yapısı ve simge üretimi: [docs/GELISTIRME.md](docs/GELISTIRME.md).
 
 ## Testler
 
-GitHub'a her gönderimde aşağıdaki testlerin hepsi (entegrasyon testi hariç) GitHub Actions'ta otomatik çalışır: `.github/workflows/test.yml`. Sonuçlar reponun **Actions** sekmesinde.
-
-Birim ve widget testleri (para çekirdeği T1–T10, gider ekleme, ödeme kaydetme):
-
 ```bash
-flutter test
-```
-
-Cloud Functions birim testleri:
-
-```bash
-npm --prefix functions test
-```
-
-Firestore ve Storage güvenlik kuralları:
-
-```bash
+flutter test                  # para hesabı, ekranlar
+npm --prefix functions test   # sunucu kodu
 firebase emulators:exec --project demo-evkasa-rules --only firestore,storage "npm --prefix functions run test:rules"
 ```
 
-Entegrasyon testi (ev oluştur → gider ekle → bakiye gör). Emulator'lar açıkken ve bir simülatör çalışırken:
+Üçü de `main` dalına her gönderimde ve her PR'da [GitHub Actions](.github/workflows/test.yml)'ta çalışır. Para testlerinden biri, rastgele 200 giderlik bir evde hiç kuruş kaybolmadığını denetler.
 
-```bash
-flutter test integration_test -d <simülatör-kimliği>
-```
+## Bilinen sınırlar
 
-## Proje yapısı
+- Şimdilik yalnızca iPhone hedefleniyor; Android sürümü bekletiliyor.
+- Ev kurma, eve katılma, fiş okuma ve hesap silme internet ister.
+- Ödeme önerileri "en çok borçlu, en çok alacaklıya öder" yöntemiyle hesaplanır; işlem sayısı azalır ama her durumda en az olması garanti değildir.
+- Entegrasyon testi simülatör istediği için Actions'ta çalışmaz.
 
-| Klasör | İçerik |
-| --- | --- |
-| `lib/core/money/` | Bölüşme, bakiye ve borç sadeleştirme (saf Dart, kuruş cinsinden `int`) |
-| `lib/features/*/` | Özellik başına `data/`, `domain/`, `presentation/` |
-| `lib/l10n/` | `tr` ve `en` çeviri dosyaları |
-| `functions/` | TypeScript Cloud Functions ve testleri |
-| `hosting/public/` | Gizlilik politikası ve kullanım koşulları |
-| `docs/` | Elle yapılacak adımlar, mağaza metinleri |
-| `tool/make_icons.py` | Uygulama simgesini ve açılış görselini çizer |
+## Yapay zekâ kullanımı
 
-Simgeyi değiştirdikten sonra:
-
-```bash
-python3 tool/make_icons.py
-```
-
-```bash
-dart run flutter_launcher_icons && dart run flutter_native_splash:create
-```
-
-`flutter_launcher_icons` iOS projesinde `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS` ayarını yanlışlıkla değiştiriyor; komuttan sonra `ios/Runner.xcodeproj/project.pbxproj` dosyasındaki bu değişikliği geri al.
+- **Geliştirirken:** Kod, Claude Code ile birlikte yazıldı; commit'lerdeki `Co-Authored-By` satırları bunu gösterir.
+- **Uygulamada:** Yalnızca fiş okumada kullanılır. İlk fiş gönderilmeden önce kullanıcıdan bir kez izin istenir; sonuç forma yazılır, kullanıcı kontrol edip kaydeder.
