@@ -2,7 +2,7 @@
 
 Ev arkadaşlarının kira, fatura ve market giderlerini kuruşu kuruşuna bölüştüren ve kimin kime ne kadar borçlu olduğunu tek bakışta gösteren iPhone uygulaması.
 
-**Durum:** Sürüm 1.0 · App Store: [Sude dolduracak] · [Web sitesi](https://odeselimapp.web.app) · Türkçe, İngilizce, Almanca
+**Durum:** Sürüm 1.0, App Store incelemesini bekliyor (Aralık 2026) · [Web sitesi](https://odeselimapp.web.app) · Türkçe, İngilizce, Almanca
 
 | Kim kime borçlu | Kirayı paya göre böl | Fişten gider oluştur |
 | --- | --- | --- |
