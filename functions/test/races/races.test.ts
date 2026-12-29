@@ -263,3 +263,49 @@ describe("unbalanced expense rollback", () => {
     expect((await ref.get()).get("shares")).toEqual({ alice: 500, bob: 500 });
   });
 });
+
+describe("one request at a time still works", () => {
+  it("joins with a valid code; joining again changes nothing", async () => {
+    await seedHousehold(["alice"]);
+    await common.db.doc("users/zoe").set({ displayName: "zoe", householdIds: [] });
+    const join = () => household.joinHousehold.run(as("zoe", { code: "code22" }));
+    expect(await join()).toEqual({ householdId: HID });
+    expect(await join()).toEqual({ householdId: HID });
+    const h = await common.db.doc(`households/${HID}`).get();
+    expect(h.get("memberIds")).toEqual(["alice", "zoe"]);
+    const activity = await common.db.collection(`households/${HID}/activity`).get();
+    expect(activity.size).toBe(1);
+  });
+
+  it("a subscriber whose webhook is late can create a second household", async () => {
+    await seedHousehold(["alice"]);
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+      new Response(
+        JSON.stringify({
+          subscriber: { entitlements: { pro: { expires_date: "2099-01-01T00:00:00Z" } } },
+        }),
+      ),
+    );
+    await household.createHousehold.run(as("alice", { name: "Yazlık" }));
+    const user = await common.db.doc("users/alice").get();
+    expect(user.get("householdIds")).toHaveLength(2);
+  });
+
+  it("a settled member can leave", async () => {
+    await seedHousehold(["alice", "bob"]);
+    await common.db.collection(`households/${HID}/expenses`).add(expense());
+    await common.db
+      .collection(`households/${HID}/settlements`)
+      .add({ fromUid: "bob", toUid: "alice", amountMinor: 500 });
+    await household.leaveHousehold.run(as("bob", { hid: HID }));
+    const h = await common.db.doc(`households/${HID}`).get();
+    expect(h.get("memberIds")).toEqual(["alice"]);
+  });
+
+  it("only an admin renews the invite code", async () => {
+    await seedHousehold(["alice", "bob"]);
+    await expect(household.regenerateInviteCode.run(as("bob", { hid: HID }))).rejects.toThrow(
+      "admin-only",
+    );
+  });
+});

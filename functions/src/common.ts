@@ -94,14 +94,19 @@ export function activityDoc(
  */
 export async function recomputeHouseholdPro(hid: string): Promise<void> {
   const ref = db.collection("households").doc(hid);
-  const snap = await ref.get();
-  if (!snap.exists) return;
-  const memberIds = (snap.get("memberIds") as string[]) ?? [];
-  let best: Timestamp | null = null;
-  for (const uid of memberIds) {
-    const u = await db.collection("users").doc(uid).get();
-    const p = u.get("proUntil") as Timestamp | undefined;
-    if (p && (!best || p.toMillis() > best.toMillis())) best = p;
-  }
-  await ref.update({ proUntil: best });
+  // In a transaction, so a slow run cannot overwrite a newer subscription.
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) return;
+    const memberIds = (snap.get("memberIds") as string[]) ?? [];
+    let best: Timestamp | null = null;
+    if (memberIds.length > 0) {
+      const users = await tx.getAll(...memberIds.map((uid) => db.collection("users").doc(uid)));
+      for (const u of users) {
+        const p = u.get("proUntil") as Timestamp | undefined;
+        if (p && (!best || p.toMillis() > best.toMillis())) best = p;
+      }
+    }
+    tx.update(ref, { proUntil: best });
+  });
 }

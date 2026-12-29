@@ -87,7 +87,6 @@ export async function runRecurringOnce(now = new Date()): Promise<number> {
     const hRef = doc.ref.parent.parent!;
     const hSnap = await hRef.get();
     if (!hSnap.exists) continue;
-    const memberIds = (hSnap.get("memberIds") as string[]) ?? [];
     if (!allowedCache.has(hRef.id)) {
       if (isActivePro(hSnap.get("proUntil"))) {
         allowedCache.set(hRef.id, null);
@@ -104,28 +103,36 @@ export async function runRecurringOnce(now = new Date()): Promise<number> {
     const allowed = allowedCache.get(hRef.id);
     if (allowed && !allowed.has(doc.id)) continue;
 
-    const t = doc.data() as RecurringTemplate;
-    const runAt = t.nextRunAt.toDate();
-    let next = advance(t, runAt);
-    while (next.getTime() <= now.getTime()) next = advance(t, next);
-    const expense = buildExpense(t, doc.id, runAt, memberIds);
-    const batch = db.batch();
-    if (expense) {
-      const eRef = hRef.collection("expenses").doc();
-      batch.create(eRef, expense);
-      batch.create(
-        hRef.collection("activity").doc(),
-        activityDoc("recurringCreated", t.createdBy, eRef.id, {
-          description: t.description,
-          amountMinor: expense.amountMinor as number,
-          pending: expense.status === "pendingAmount",
-        }),
-      );
-      created++;
-    }
-    batch.update(doc.ref, { nextRunAt: Timestamp.fromDate(next), active: expense !== null });
-    await batch.commit();
-    if (expense?.status === "pendingAmount") {
+    const run = await db.runTransaction(async (tx) => {
+      // The scheduler may start twice, and members can edit the template
+      // meanwhile: only the run that still finds it due creates the expense.
+      const [fresh, h] = await tx.getAll(doc.ref, hRef);
+      const t = fresh.data() as RecurringTemplate | undefined;
+      if (!t?.active || t.nextRunAt.toMillis() > now.getTime()) return null;
+      const runAt = t.nextRunAt.toDate();
+      let next = advance(t, runAt);
+      while (next.getTime() <= now.getTime()) next = advance(t, next);
+      const memberIds = (h.get("memberIds") as string[]) ?? [];
+      const expense = buildExpense(t, doc.id, runAt, memberIds);
+      if (expense) {
+        const eRef = hRef.collection("expenses").doc();
+        tx.create(eRef, expense);
+        tx.create(
+          hRef.collection("activity").doc(),
+          activityDoc("recurringCreated", t.createdBy, eRef.id, {
+            description: t.description,
+            amountMinor: expense.amountMinor as number,
+            pending: expense.status === "pendingAmount",
+          }),
+        );
+      }
+      tx.update(doc.ref, { nextRunAt: Timestamp.fromDate(next), active: expense !== null });
+      return { t, expense };
+    });
+    if (!run?.expense) continue;
+    created++;
+    const { t, expense } = run;
+    if (expense.status === "pendingAmount") {
       await notifyUsers([t.paidBy], "bills", "pendingBill", () => ({
         household: hSnap.get("name") as string,
         description: t.description,
