@@ -10,7 +10,7 @@
     "build:watch": "tsc --watch",
     "lint": "tsc --noEmit",
     "test": "vitest run --dir test/unit",
-    "test:rules": "vitest run --dir test/rules",
+    "test:rules": "vitest run --dir test/rules && vitest run --dir test/races",
     "serve": "npm run build && firebase emulators:start --only functions",
     "deploy": "firebase deploy --only functions"
   },

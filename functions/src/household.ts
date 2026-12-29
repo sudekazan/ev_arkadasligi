@@ -1,4 +1,4 @@
-import { FieldValue, Timestamp, Transaction } from "firebase-admin/firestore";
+import { DocumentSnapshot, FieldValue, Timestamp, Transaction } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import { logger } from "firebase-functions/v2";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
@@ -10,6 +10,8 @@ import {
   activityDoc,
   db,
   generateInviteCode,
+  HouseholdDoc,
+  isActivePro,
   loadHousehold,
   recomputeHouseholdPro,
   requireAdmin,
@@ -38,21 +40,37 @@ async function reserveInviteCode(tx: Transaction, hid: string): Promise<string> 
   throw new HttpsError("internal", "invite-code-exhausted");
 }
 
-async function assertCanJoinAnother(uid: string) {
-  const user = await db.collection("users").doc(uid).get();
+const HOUSEHOLD_LIMIT = "household-limit";
+
+/** Whether [user], read in the current transaction, may be in one more household. */
+function hasHouseholdSlot(user: DocumentSnapshot, isPro: boolean): boolean {
   const count = ((user.get("householdIds") as string[]) ?? []).length;
-  if (count >= FREE_HOUSEHOLD_LIMIT && !(await userIsProFresh(uid))) {
-    throw new HttpsError("failed-precondition", "household-limit");
-  }
-  return user;
+  return count < FREE_HOUSEHOLD_LIMIT || isPro || isActivePro(user.get("proUntil"));
 }
 
-export async function balanceOf(hid: string, uid: string): Promise<number> {
+/**
+ * Runs [attempt], a transaction that returns [HOUSEHOLD_LIMIT] when the user
+ * has no free slot. Only then asks RevenueCat (a webhook may be late) and
+ * tries once more; a network call does not belong inside a transaction.
+ */
+async function withHouseholdSlot<T>(
+  uid: string,
+  attempt: (isPro: boolean) => Promise<T | typeof HOUSEHOLD_LIMIT>,
+): Promise<T> {
+  let result = await attempt(false);
+  if (result === HOUSEHOLD_LIMIT && (await userIsProFresh(uid))) result = await attempt(true);
+  if (result === HOUSEHOLD_LIMIT) throw new HttpsError("failed-precondition", HOUSEHOLD_LIMIT);
+  return result as T;
+}
+
+/** With [tx], the balance cannot change before that transaction commits. */
+export async function balanceOf(hid: string, uid: string, tx?: Transaction): Promise<number> {
   const ref = db.collection("households").doc(hid);
-  const [expenses, settlements] = await Promise.all([
-    ref.collection("expenses").get(),
-    ref.collection("settlements").get(),
-  ]);
+  const [expenses, settlements] = await Promise.all(
+    [ref.collection("expenses"), ref.collection("settlements")].map((q) =>
+      tx ? tx.get(q) : q.get(),
+    ),
+  );
   const nets = computeNets(
     expenses.docs.map((d) => d.data() as ExpenseLike),
     settlements.docs.map((d) => d.data() as SettlementLike),
@@ -60,19 +78,29 @@ export async function balanceOf(hid: string, uid: string): Promise<number> {
   return nets[uid] ?? 0;
 }
 
-/** Removes [uid] from [hid]; shared by leave, remove and account deletion. */
+/**
+ * Removes [uid] from [hid]; shared by leave, remove and account deletion.
+ * With [requireSettled], refuses while the member has an open balance.
+ */
 export async function detachMember(
   hid: string,
   uid: string,
   activityType: string,
   actorUid: string,
   extraMemberFields: Record<string, unknown> = {},
+  { requireSettled = false } = {},
 ) {
   const hRef = db.collection("households").doc(hid);
   const emptied = await db.runTransaction(async (tx) => {
     const snap = await tx.get(hRef);
     if (!snap.exists) return false;
     // Transactions need every read before the first write.
+    if (requireSettled) {
+      const balance = await balanceOf(hid, uid, tx);
+      if (balance !== 0) {
+        throw new HttpsError("failed-precondition", "balance-not-zero", { balanceMinor: balance });
+      }
+    }
     const chores = await tx.get(
       hRef.collection("chores").where("rotation", "array-contains", uid),
     );
@@ -129,9 +157,11 @@ export const createHousehold = onCall({ ...CALLABLE, secrets: [revenueCatApiKey]
   if (!SUPPORTED_CURRENCIES.includes(currency)) {
     throw new HttpsError("invalid-argument", "currency-unsupported");
   }
-  const user = await assertCanJoinAnother(uid);
+  const userRef = db.collection("users").doc(uid);
   const hRef = db.collection("households").doc();
-  const inviteCode = await db.runTransaction(async (tx) => {
+  const create = (isPro: boolean) => db.runTransaction(async (tx) => {
+    const user = await tx.get(userRef);
+    if (!hasHouseholdSlot(user, isPro)) return HOUSEHOLD_LIMIT;
     const code = await reserveInviteCode(tx, hRef.id);
     const now = Timestamp.now();
     tx.create(hRef, {
@@ -153,7 +183,7 @@ export const createHousehold = onCall({ ...CALLABLE, secrets: [revenueCatApiKey]
       active: true,
     });
     tx.set(
-      db.collection("users").doc(uid),
+      userRef,
       { householdIds: FieldValue.arrayUnion(hRef.id) },
       { merge: true },
     );
@@ -161,8 +191,9 @@ export const createHousehold = onCall({ ...CALLABLE, secrets: [revenueCatApiKey]
       hRef.collection("activity").doc(),
       activityDoc("householdCreated", uid, hRef.id, { name }),
     );
-    return code;
+    return { code };
   });
+  const { code: inviteCode } = await withHouseholdSlot(uid, create);
   return { householdId: hRef.id, inviteCode };
 });
 
@@ -171,26 +202,33 @@ export const joinHousehold = onCall({ ...CALLABLE, secrets: [revenueCatApiKey] }
   const code = requireString(req.data?.code, "code").toUpperCase();
   const usageRef = db.collection("usage").doc(uid);
   const hour = hourKey(new Date());
-  const failures = ((await usageRef.get()).get(`joinFailures.${hour}`) as number) ?? 0;
-  if (failures >= JOIN_FAILURES_PER_HOUR) {
-    throw new HttpsError("resource-exhausted", "too-many-attempts");
-  }
-  const codeSnap = await db.collection("inviteCodes").doc(code).get();
-  if (!codeSnap.exists) {
-    // Only unknown codes count; a correct code below the limit always works.
-    await usageRef.set({ joinFailures: { [hour]: FieldValue.increment(1) } }, { merge: true });
-    throw new HttpsError("not-found", "invite-code-invalid");
-  }
-  const hid = codeSnap.get("householdId") as string;
-  const { ref: hRef, data: h } = await loadHousehold(hid);
-  if (h.memberIds.includes(uid)) return { householdId: hid };
-  if (h.memberIds.length >= MAX_MEMBERS) {
-    throw new HttpsError("failed-precondition", "household-full");
-  }
-  const user = await assertCanJoinAnother(uid);
-  await db.runTransaction(async (tx) => {
+  const userRef = db.collection("users").doc(uid);
+  // Every limit is checked in the transaction that writes, so requests sent
+  // together cannot all pass on the same old numbers.
+  const join = (isPro: boolean) => db.runTransaction(async (tx) => {
+    const [usage, codeSnap] = await tx.getAll(usageRef, db.collection("inviteCodes").doc(code));
+    const failures = (usage.get(`joinFailures.${hour}`) as number) ?? 0;
+    if (failures >= JOIN_FAILURES_PER_HOUR) {
+      throw new HttpsError("resource-exhausted", "too-many-attempts");
+    }
+    if (!codeSnap.exists) {
+      // Only unknown codes count; a correct code below the limit always works.
+      // Returned, not thrown: throwing would undo the count.
+      tx.set(usageRef, { joinFailures: { [hour]: failures + 1 } }, { merge: true });
+      return null;
+    }
+    const hid = codeSnap.get("householdId") as string;
+    const hRef = db.collection("households").doc(hid);
     const memberRef = hRef.collection("members").doc(uid);
-    const existing = await tx.get(memberRef);
+    const [hSnap, user, existing] = await tx.getAll(hRef, userRef, memberRef);
+    if (!hSnap.exists) throw new HttpsError("not-found", "household-not-found");
+    const h = hSnap.data() as HouseholdDoc;
+    const actor = String(user.get("displayName") ?? "");
+    if (h.memberIds.includes(uid)) return { hid, h, actor, joined: false };
+    if (h.memberIds.length >= MAX_MEMBERS) {
+      throw new HttpsError("failed-precondition", "household-full");
+    }
+    if (!hasHouseholdSlot(user, isPro)) return HOUSEHOLD_LIMIT;
     tx.update(hRef, { memberIds: FieldValue.arrayUnion(uid) });
     tx.set(
       memberRef,
@@ -204,20 +242,21 @@ export const joinHousehold = onCall({ ...CALLABLE, secrets: [revenueCatApiKey] }
       },
       { merge: true },
     );
-    tx.set(
-      db.collection("users").doc(uid),
-      { householdIds: FieldValue.arrayUnion(hid) },
-      { merge: true },
-    );
+    tx.set(userRef, { householdIds: FieldValue.arrayUnion(hid) }, { merge: true });
     tx.create(hRef.collection("activity").doc(), activityDoc("memberJoined", uid, uid));
+    return { hid, h, actor, joined: true };
   });
+  const result = await withHouseholdSlot(uid, join);
+  if (!result) throw new HttpsError("not-found", "invite-code-invalid");
+  const { hid, h, actor, joined } = result;
+  if (!joined) return { householdId: hid };
   await recomputeHouseholdPro(hid);
   try {
     await notifyUsers(
       h.adminIds.filter((a) => a !== uid),
       "newExpense",
       "memberJoined",
-      () => ({ household: h.name, actor: String(user.get("displayName") ?? "") }),
+      () => ({ household: h.name, actor }),
       { type: "member", hid },
     );
   } catch (err) {
@@ -232,11 +271,7 @@ export const leaveHousehold = onCall(CALLABLE, async (req) => {
   const hid = requireString(req.data?.hid, "hid");
   const { data: h } = await loadHousehold(hid);
   requireMember(h, uid);
-  const balance = await balanceOf(hid, uid);
-  if (balance !== 0) {
-    throw new HttpsError("failed-precondition", "balance-not-zero", { balanceMinor: balance });
-  }
-  await detachMember(hid, uid, "memberLeft", uid);
+  await detachMember(hid, uid, "memberLeft", uid, {}, { requireSettled: true });
   return { ok: true };
 });
 
@@ -248,20 +283,20 @@ export const removeMember = onCall(CALLABLE, async (req) => {
   requireAdmin(h, uid);
   if (target === uid) throw new HttpsError("invalid-argument", "use-leave");
   requireMember(h, target);
-  const balance = await balanceOf(hid, target);
-  if (balance !== 0) {
-    throw new HttpsError("failed-precondition", "balance-not-zero", { balanceMinor: balance });
-  }
-  await detachMember(hid, target, "memberRemoved", uid);
+  await detachMember(hid, target, "memberRemoved", uid, {}, { requireSettled: true });
   return { ok: true };
 });
 
 export const regenerateInviteCode = onCall(CALLABLE, async (req) => {
   const uid = requireAuth(req);
   const hid = requireString(req.data?.hid, "hid");
-  const { ref: hRef, data: h } = await loadHousehold(hid);
-  requireAdmin(h, uid);
+  const hRef = db.collection("households").doc(hid);
   const inviteCode = await db.runTransaction(async (tx) => {
+    // Read here: the code to delete may have just been renewed by someone else.
+    const snap = await tx.get(hRef);
+    if (!snap.exists) throw new HttpsError("not-found", "household-not-found");
+    const h = snap.data() as HouseholdDoc;
+    requireAdmin(h, uid);
     const code = await reserveInviteCode(tx, hid);
     tx.delete(db.collection("inviteCodes").doc(h.inviteCode));
     tx.update(hRef, { inviteCode: code });

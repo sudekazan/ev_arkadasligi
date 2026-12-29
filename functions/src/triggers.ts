@@ -27,13 +27,23 @@ export const onExpenseWritten = onDocumentWritten(
       const prev = before?.exists ? before.data()! : null;
       const prevOk =
         prev && (prev.status !== "final" || isBalancedExpense(prev as ExpenseLike));
-      logger.warn("unbalanced expense rolled back", {
-        hid: event.params.hid,
-        eid: event.params.eid,
-        restored: !!prevOk,
+      const rolledBack = await db.runTransaction(async (tx) => {
+        // Someone may have corrected or deleted it since this event.
+        const current = (await tx.get(after.ref)).data();
+        if (!current || current.status !== "final" || isBalancedExpense(current as ExpenseLike)) {
+          return false;
+        }
+        if (prevOk) tx.set(after.ref, prev);
+        else tx.delete(after.ref);
+        return true;
       });
-      if (prevOk) await after.ref.set(prev);
-      else await after.ref.delete();
+      if (rolledBack) {
+        logger.warn("unbalanced expense rolled back", {
+          hid: event.params.hid,
+          eid: event.params.eid,
+          restored: !!prevOk,
+        });
+      }
       return;
     }
     if (before?.exists || e.status !== "final") return;
