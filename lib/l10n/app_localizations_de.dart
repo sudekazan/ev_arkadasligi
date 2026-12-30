@@ -34,6 +34,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cancel => 'Abbrechen';
 
   @override
+  String get change => 'Ändern';
+
+  @override
   String get clear => 'Leeren';
 
   @override
@@ -285,8 +288,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Lade deine Mitbewohner ein: Teile diesen Code, sie geben ihn unter „Mit Code beitreten“ ein.';
 
   @override
-  String inviteShareText(String code) {
-    return 'Tritt unserer WG bei Ödeşelim bei! Öffne die App, tippe auf „Mit Code beitreten“ und gib ein: $code';
+  String inviteShareText(String link, String code) {
+    return 'Tritt unserer WG bei Ödeşelim bei!\n1. Lade die App: $link\n2. Tippe auf „Mit Code beitreten“ und gib ein: $code';
   }
 
   @override
@@ -380,6 +383,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get allSettled => 'Alles ausgeglichen, niemand schuldet etwas.';
 
   @override
+  String get aloneBalance =>
+      'Sobald deine Mitbewohner dabei sind, siehst du hier die Schulden.';
+
+  @override
   String youOweOne(String name, String amount) {
     return 'Du schuldest $name $amount';
   }
@@ -417,10 +424,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get pay => 'Bezahlen';
+  String get remind => 'Erinnern';
 
   @override
-  String get remind => 'Erinnern';
+  String get gotPaid => 'Zahlung erhalten';
 
   @override
   String get reminderSent => 'Erinnerung gesendet.';
@@ -453,6 +460,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Sobald du eine Ausgabe einträgst, siehst du hier, wer wem etwas schuldet.';
 
   @override
+  String get homeAloneTitle => 'Du bist noch allein in der WG';
+
+  @override
+  String get homeAloneBody =>
+      'Lade deine Mitbewohner ein; sobald sie dabei sind, werden Ausgaben unter euch aufgeteilt.';
+
+  @override
   String get recordPayment => 'Zahlung erfassen';
 
   @override
@@ -462,7 +476,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get to => 'An';
 
   @override
-  String get partialPaymentHint => 'Du kannst alles oder einen Teil bezahlen.';
+  String get partialPaymentHint =>
+      'Du kannst den ganzen Betrag oder einen Teil eingeben.';
+
+  @override
+  String get settlePayHint =>
+      'Ödeşelim überweist kein Geld. Bezahle per Überweisung oder bar und erfasse es dann hier.';
+
+  @override
+  String get settleReceiveHint =>
+      'Wenn du bar oder per Überweisung bezahlt wurdest, erfasse es hier; die Schuld sinkt entsprechend.';
 
   @override
   String recipientIban(String name) {
@@ -510,6 +533,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get description => 'Beschreibung';
 
   @override
+  String get descriptionOptional => 'Beschreibung (optional)';
+
+  @override
+  String get describeOrPickCategory =>
+      'Beschreibe sie oder wähle eine Kategorie';
+
+  @override
   String get amount => 'Betrag';
 
   @override
@@ -538,6 +568,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fixSplitFirst => 'Die Aufteilung geht nicht auf';
+
+  @override
+  String get expenseSaved => 'Ausgabe gespeichert.';
 
   @override
   String paidByOn(String name, String date) {
@@ -628,6 +661,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get splitEqual => 'Gleichmäßig';
 
   @override
+  String splitEqualAmong(int count) {
+    return 'Gleichmäßig auf $count Personen aufgeteilt';
+  }
+
+  @override
+  String splitPerPerson(String amount) {
+    return '$amount pro Person';
+  }
+
+  @override
   String get splitExact => 'Nach Betrag';
 
   @override
@@ -641,6 +684,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get splitNoParticipants => 'Wähle mindestens eine Person aus';
+
+  @override
+  String get splitAloneHint =>
+      'Du bist allein in der WG, daher wird diese Ausgabe nur dir zugerechnet. Sobald Mitbewohner dabei sind, kannst du sie in der Ausgabe ergänzen.';
 
   @override
   String get splitInvalidNumber => 'Eine Zahl ist ungültig';

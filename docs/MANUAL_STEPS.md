@@ -151,6 +151,14 @@ Kodu ve `ios/Runner/Runner.entitlements` hazır. Gerekenler:
 - [ ] Crashlytics'te bir test çökmesi görünüyor; Analytics'te `expense_added` olayı geliyor.
 - [ ] Fiş okuma kotaları (ücretsiz 5, Pro 200) beklenen şekilde çalışıyor.
 
+## Kullanıcı düzeltmeleri sonrası (30 Aralık 2026)
+
+- [ ] **Bildirim metni:** Alacaklı "Ödeme aldım" deyince borçluya giden bildirim sunucuda değişti. Bu düzeltmeleri içeren uygulama yayınlanmadan önce sunucuyu gönder; yoksa borçluya kendi adıyla yanlış bir cümle gider.
+  ```bash
+  firebase deploy --only functions:onSettlementWritten --project odeselimapp
+  ```
+- [ ] **İndirme bağlantısı:** Davet mesajı `https://odeselimapp.web.app` adresini gönderiyor, ama sayfada indirme düğmesi yok. Uygulama App Store'da yayınlanınca bağlantısını `hosting/public/index.html` sayfasına ekle ve hosting'i gönder.
+
 ## Analiz sonrası elle adımlar
 
 Analiz düzeltmeleri kodda bitince bunları sırayla yap.

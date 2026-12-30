@@ -8,6 +8,7 @@
   "add": "Ekle",
   "back": "Geri",
   "cancel": "Vazgeç",
+  "change": "Değiştir",
   "clear": "Temizle",
   "close": "Kapat",
   "copy": "Kopyala",
@@ -108,9 +109,12 @@
   },
   "inviteTitle": "Evin hazır!",
   "inviteBody": "Ev arkadaşlarını davet et: bu kodu paylaş, uygulamada \"Kodla katıl\" ile girsinler.",
-  "inviteShareText": "Ödeşelim'de evimize katıl! Uygulamayı aç, \"Kodla katıl\"a dokun ve şu kodu gir: {code}",
+  "inviteShareText": "Ödeşelim'de evimize katıl!\n1. Uygulamayı indir: {link}\n2. \"Kodla katıl\"a dokun ve şu kodu gir: {code}",
   "@inviteShareText": {
     "placeholders": {
+      "link": {
+        "type": "String"
+      },
       "code": {
         "type": "String"
       }
@@ -202,6 +206,7 @@
   },
   "inviteHousemates": "Ev arkadaşlarını davet et",
   "allSettled": "Hesaplar denk, kimsenin kimseye borcu yok.",
+  "aloneBalance": "Ev arkadaşların katılınca borçlar burada görünür.",
   "youOweOne": "{name} {amount} borçlusun",
   "@youOweOne": {
     "placeholders": {
@@ -255,8 +260,8 @@
       }
     }
   },
-  "pay": "Öde",
   "remind": "Hatırlat",
+  "gotPaid": "Ödeme aldım",
   "reminderSent": "Hatırlatma gönderildi.",
   "pendingBills": "Tutar bekleyen faturalar",
   "enterAmount": "Tutarı gir",
@@ -273,10 +278,14 @@
   "recentActivity": "Son etkinlikler",
   "homeEmptyTitle": "İlk gideri ekle",
   "homeEmptyBody": "Bir gider eklediğinde kimin kime borçlu olduğu burada görünür.",
+  "homeAloneTitle": "Evde şimdilik tek kişisin",
+  "homeAloneBody": "Ev arkadaşlarını davet et; katıldıklarında giderler aranızda bölünür.",
   "recordPayment": "Ödeme kaydet",
   "from": "Kimden",
   "to": "Kime",
-  "partialPaymentHint": "Tamamını ya da bir kısmını ödeyebilirsin.",
+  "partialPaymentHint": "Tamamını ya da bir kısmını girebilirsin.",
+  "settlePayHint": "Ödeşelim para göndermez. Ödemeyi bankandan ya da elden yap, sonra burada kaydet.",
+  "settleReceiveHint": "Sana elden ya da bankadan ödeme yapıldıysa burada kaydet; borç buna göre azalır.",
   "recipientIban": "{name} IBAN",
   "@recipientIban": {
     "placeholders": {
@@ -304,6 +313,8 @@
   "editExpense": "Gideri düzenle",
   "enterBillAmount": "Fatura tutarını gir",
   "description": "Açıklama",
+  "descriptionOptional": "Açıklama (isteğe bağlı)",
+  "describeOrPickCategory": "Kısaca yaz ya da bir kategori seç",
   "amount": "Tutar",
   "paidBy": "Ödeyen",
   "category": "Kategori",
@@ -314,6 +325,7 @@
   "shares": "Paylar",
   "enterValidAmount": "Geçerli bir tutar gir",
   "fixSplitFirst": "Bölüşme toplamı tutmuyor",
+  "expenseSaved": "Gider kaydedildi.",
   "paidByOn": "{name} ödedi · {date}",
   "@paidByOn": {
     "placeholders": {
@@ -371,11 +383,28 @@
   "categoryHomeGoods": "Ev eşyası",
   "categoryOther": "Diğer",
   "splitEqual": "Eşit",
+  "splitEqualAmong": "{count} kişi eşit bölüşüyor",
+  "@splitEqualAmong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "splitPerPerson": "Kişi başı {amount}",
+  "@splitPerPerson": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "splitExact": "Tutar",
   "splitPercent": "Yüzde",
   "splitShares": "Pay",
   "sharesSuffix": "pay",
   "splitNoParticipants": "En az bir kişi seç",
+  "splitAloneHint": "Evde tek kişi olduğun için bu gider yalnızca sana yazılır. Ev arkadaşların katılınca gideri düzenleyip onları ekleyebilirsin.",
   "splitInvalidNumber": "Geçersiz sayı var",
   "splitMissing": "{amount} eksik",
   "@splitMissing": {

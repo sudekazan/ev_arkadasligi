@@ -74,18 +74,31 @@ export const onSettlementWritten = onDocumentWritten(
     const s = after.data()!;
     const hid = event.params.hid;
     const { data: h } = await loadHousehold(hid);
-    const actor = await memberName(hid, s.fromUid);
-    const recipients = [s.toUid, s.fromUid].filter((u) => u !== s.createdBy);
-    await notifyUsers(
-      recipients,
-      "reminders",
-      "settlement",
-      (lang) => ({
-        household: h.name,
-        actor,
-        amount: formatAmount(s.amountMinor, h.currency, lang),
-      }),
-      { type: "settlement", hid, id: event.params.sid },
+    const [actor, recipient] = await Promise.all([
+      memberName(hid, s.fromUid),
+      memberName(hid, s.toUid),
+    ]);
+    // Whoever did not record it hears about it: the creditor that they were
+    // paid, the debtor that their payment is in.
+    const sides = [
+      { uid: s.toUid, message: "settlement" },
+      { uid: s.fromUid, message: "settlementReceived" },
+    ].filter((side) => side.uid !== s.createdBy);
+    await Promise.all(
+      sides.map((side) =>
+        notifyUsers(
+          [side.uid],
+          "reminders",
+          side.message,
+          (lang) => ({
+            household: h.name,
+            actor,
+            recipient,
+            amount: formatAmount(s.amountMinor, h.currency, lang),
+          }),
+          { type: "settlement", hid, id: event.params.sid },
+        ),
+      ),
     );
   },
 );

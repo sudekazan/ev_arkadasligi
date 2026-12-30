@@ -91,6 +91,22 @@ class AsyncBody<T> extends StatelessWidget {
   }
 }
 
+/// A form's main button, pinned to the bottom. A scaffold leaves its bottom bar
+/// behind the keyboard; this one moves above it, so saving stays in sight.
+class BottomActionBar extends StatelessWidget {
+  const BottomActionBar({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: SafeArea(
+          child: Padding(padding: const EdgeInsets.all(16), child: child),
+        ),
+      );
+}
+
 class SectionHeader extends StatelessWidget {
   const SectionHeader(this.title, {super.key, this.trailing});
 

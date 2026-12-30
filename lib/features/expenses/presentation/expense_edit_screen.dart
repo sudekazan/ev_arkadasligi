@@ -57,6 +57,7 @@ class ExpenseEditScreen extends ConsumerStatefulWidget {
 
 class _ExpenseEditScreenState extends ConsumerState<ExpenseEditScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _descriptionKey = GlobalKey<FormFieldState<String>>();
   final _amount = TextEditingController();
   final _description = TextEditingController();
   final _note = TextEditingController();
@@ -70,6 +71,9 @@ class _ExpenseEditScreenState extends ConsumerState<ExpenseEditScreen> {
   bool _initialized = false;
   bool _saving = false;
   bool _scanning = false;
+
+  /// Set once the user asks to change the equal split shown as one line.
+  bool _splitOpen = false;
 
   bool get _isEdit => widget.expenseId != null;
 
@@ -129,6 +133,9 @@ class _ExpenseEditScreenState extends ConsumerState<ExpenseEditScreen> {
     setState(() => _category = c);
     // Rent uses each member's default "kira payı".
     if (c == ExpenseCategory.rent && !_isEdit) _split!.applyRentWeights(members);
+    // Picking a category can settle a missing description.
+    final description = _descriptionKey.currentState;
+    if (description?.hasError ?? false) description!.validate();
   }
 
   Future<void> _pickDate() async {
@@ -244,10 +251,11 @@ class _ExpenseEditScreenState extends ConsumerState<ExpenseEditScreen> {
     }
     final uid = ref.read(currentUidProvider)!;
     final repo = ref.read(expenseRepositoryProvider);
+    final description = _description.text.trim();
     final now = ref.read(clockProvider)();
     final expense = Expense(
       id: _existing?.id ?? repo.newExpenseId(household.id),
-      description: _description.text.trim(),
+      description: description.isEmpty ? l.categoryName(_category) : description,
       amountMinor: amount,
       paidBy: _paidBy!,
       date: _date,
@@ -280,14 +288,8 @@ class _ExpenseEditScreenState extends ConsumerState<ExpenseEditScreen> {
       }
       if (!mounted) return;
       // Offline the expense waits in the local queue; close instead of spinning.
-      if (outcome == WriteOutcome.queued) showMessage(context, l.savedOffline);
-      final flags = ref.read(onceFlagsProvider);
-      if (_existing == null && !flags.isSet(OnceFlags.proIntroShown)) {
-        flags.set(OnceFlags.proIntroShown);
-        context.pushReplacement('${Routes.pro}?source=first_expense');
-      } else {
-        context.pop();
-      }
+      showMessage(context, outcome == WriteOutcome.queued ? l.savedOffline : l.expenseSaved);
+      context.pop();
     } catch (e, s) {
       if (mounted) showError(context, e, s);
     } finally {
@@ -352,12 +354,19 @@ class _ExpenseEditScreenState extends ConsumerState<ExpenseEditScreen> {
             ),
             const SizedBox(height: 16),
             TextFormField(
+              key: _descriptionKey,
               controller: _description,
               onTapOutside: (_) => _dismissKeyboard(),
               maxLength: 100,
               textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(labelText: l.description),
-              validator: (v) => (v ?? '').trim().isEmpty ? l.requiredField : null,
+              decoration: InputDecoration(
+                labelText:
+                    _category == ExpenseCategory.other ? l.description : l.descriptionOptional,
+              ),
+              // Left empty, the category names the expense; "other" says nothing.
+              validator: (v) => _category == ExpenseCategory.other && (v ?? '').trim().isEmpty
+                  ? l.describeOrPickCategory
+                  : null,
             ),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
@@ -396,13 +405,32 @@ class _ExpenseEditScreenState extends ConsumerState<ExpenseEditScreen> {
               subtitle: Text(dateText),
               onTap: _pickDate,
             ),
-            SectionHeader(l.split),
-            SplitEditor(
-              controller: _split!,
-              members: members,
-              currency: household.currency,
-              amountMinor: amount ?? 0,
-            ),
+            if (!_isEdit && members.length == 1)
+              // Nobody to split with yet; say so instead of a one-row split.
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(l.splitAloneHint),
+              )
+            else ...[
+              SectionHeader(l.split),
+              ListenableBuilder(
+                listenable: _split!,
+                builder: (context, _) =>
+                    !_isEdit && !_splitOpen && _split!.isEqualAmong(members)
+                        ? _EqualSplitLine(
+                            controller: _split!,
+                            currency: household.currency,
+                            amountMinor: amount ?? 0,
+                            onChange: () => setState(() => _splitOpen = true),
+                          )
+                        : SplitEditor(
+                            controller: _split!,
+                            members: members,
+                            currency: household.currency,
+                            amountMinor: amount ?? 0,
+                          ),
+              ),
+            ],
             const SizedBox(height: 16),
             TextFormField(
               controller: _note,
@@ -436,25 +464,59 @@ class _ExpenseEditScreenState extends ConsumerState<ExpenseEditScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          // Saving stays disabled until the split adds up exactly.
-          child: ListenableBuilder(
-            listenable: _split!,
-            builder: (context, _) {
-              final valid = (amount ?? 0) > 0 && _split!.compute(amount!) is SplitSuccess;
-              return FilledButton(
-                onPressed: !valid || _saving || _scanning ? null : () => _save(household),
-                child: _saving
-                    ? const SizedBox.square(
-                        dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : Text(l.save),
-              );
-            },
-          ),
+      bottomNavigationBar: BottomActionBar(
+        // Saving stays disabled until the split adds up exactly.
+        child: ListenableBuilder(
+          listenable: _split!,
+          builder: (context, _) {
+            final valid = (amount ?? 0) > 0 && _split!.compute(amount!) is SplitSuccess;
+            return FilledButton(
+              onPressed: !valid || _saving || _scanning ? null : () => _save(household),
+              child: _saving
+                  ? const SizedBox.square(
+                      dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                  : Text(l.save),
+            );
+          },
         ),
       ),
+    );
+  }
+}
+
+/// The default split in one line; most expenses need nothing more.
+class _EqualSplitLine extends StatelessWidget {
+  const _EqualSplitLine({
+    required this.controller,
+    required this.currency,
+    required this.amountMinor,
+    required this.onChange,
+  });
+
+  final SplitController controller;
+  final String currency;
+  final int amountMinor;
+  final VoidCallback onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final result = amountMinor > 0 ? controller.compute(amountMinor) : null;
+    String? each;
+    if (result is SplitSuccess) {
+      // Shares can differ by one kuruş (100 / 3); show both ends then.
+      final sorted = result.shares.values.toList()..sort();
+      final low = formatMoney(context, sorted.first, currency);
+      final high = formatMoney(context, sorted.last, currency);
+      each = l.splitPerPerson(low == high ? low : '$low – $high');
+    }
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: const Icon(Icons.group_outlined),
+      title: Text(l.splitEqualAmong(controller.participants.length)),
+      subtitle: each == null ? null : Text(each),
+      trailing: TextButton(onPressed: onChange, child: Text(l.change)),
+      onTap: onChange,
     );
   }
 }

@@ -34,6 +34,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
+  String get change => 'Change';
+
+  @override
   String get clear => 'Clear';
 
   @override
@@ -279,8 +282,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Invite your housemates: share this code and they enter it under \"Join with code\".';
 
   @override
-  String inviteShareText(String code) {
-    return 'Join our household on Ödeşelim! Open the app, tap \"Join with code\" and enter: $code';
+  String inviteShareText(String link, String code) {
+    return 'Join our household on Ödeşelim!\n1. Get the app: $link\n2. Tap \"Join with code\" and enter: $code';
   }
 
   @override
@@ -374,6 +377,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allSettled => 'All square, nobody owes anything.';
 
   @override
+  String get aloneBalance => 'Balances show up here once your housemates join.';
+
+  @override
   String youOweOne(String name, String amount) {
     return 'You owe $name $amount';
   }
@@ -411,10 +417,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pay => 'Pay';
+  String get remind => 'Remind';
 
   @override
-  String get remind => 'Remind';
+  String get gotPaid => 'I got paid';
 
   @override
   String get reminderSent => 'Reminder sent.';
@@ -447,6 +453,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Once you add an expense, you\'ll see who owes whom here.';
 
   @override
+  String get homeAloneTitle => 'It\'s just you for now';
+
+  @override
+  String get homeAloneBody =>
+      'Invite your housemates; once they join, expenses are split between you.';
+
+  @override
   String get recordPayment => 'Record a payment';
 
   @override
@@ -456,7 +469,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get to => 'To';
 
   @override
-  String get partialPaymentHint => 'You can pay all or part of it.';
+  String get partialPaymentHint => 'You can enter all or part of it.';
+
+  @override
+  String get settlePayHint =>
+      'Ödeşelim doesn\'t move money. Pay by bank transfer or cash, then record it here.';
+
+  @override
+  String get settleReceiveHint =>
+      'If you were paid in cash or by bank transfer, record it here and the debt goes down.';
 
   @override
   String recipientIban(String name) {
@@ -504,6 +525,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get description => 'Description';
 
   @override
+  String get descriptionOptional => 'Description (optional)';
+
+  @override
+  String get describeOrPickCategory => 'Describe it or pick a category';
+
+  @override
   String get amount => 'Amount';
 
   @override
@@ -532,6 +559,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fixSplitFirst => 'The split doesn\'t add up';
+
+  @override
+  String get expenseSaved => 'Expense saved.';
 
   @override
   String paidByOn(String name, String date) {
@@ -621,6 +651,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splitEqual => 'Equally';
 
   @override
+  String splitEqualAmong(int count) {
+    return 'Split equally between $count people';
+  }
+
+  @override
+  String splitPerPerson(String amount) {
+    return '$amount each';
+  }
+
+  @override
   String get splitExact => 'By amount';
 
   @override
@@ -634,6 +674,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splitNoParticipants => 'Select at least one person';
+
+  @override
+  String get splitAloneHint =>
+      'You\'re the only one in the household, so this expense is all yours. Once your housemates join, edit it to add them.';
 
   @override
   String get splitInvalidNumber => 'There is an invalid number';

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../app/router.dart';
+import '../../../core/utils/legal_links.dart';
 import '../../../core/widgets/feedback.dart';
 
 /// Shown right after creating a household: the invite code and a share button.
@@ -93,7 +94,9 @@ class InviteCodeCard extends StatelessWidget {
                   label: Text(l.copy),
                 ),
                 FilledButton.icon(
-                  onPressed: () => SharePlus.instance.share(ShareParams(text: l.inviteShareText(code))),
+                  onPressed: () => SharePlus.instance.share(
+                    ShareParams(text: l.inviteShareText('${LegalLinks.home}', code)),
+                  ),
                   icon: const Icon(Icons.share),
                   label: Text(l.share),
                 ),

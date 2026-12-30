@@ -285,13 +285,10 @@ class _RecurringEditScreenState extends ConsumerState<RecurringEditScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: FilledButton(
-            onPressed: _saving ? null : () => _save(household),
-            child: Text(l.save),
-          ),
+      bottomNavigationBar: BottomActionBar(
+        child: FilledButton(
+          onPressed: _saving ? null : () => _save(household),
+          child: Text(l.save),
         ),
       ),
     );

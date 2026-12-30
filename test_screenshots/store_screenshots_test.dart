@@ -209,7 +209,6 @@ const _hiddenFab = FloatingActionButtonThemeData(
 Future<void> _pump(WidgetTester tester, StoreData data, Widget frame) async {
   // ignore: invalid_use_of_visible_for_testing_member
   SharedPreferences.setMockInitialValues({
-    OnceFlags.proIntroShown: true,
     OnceFlags.receiptAiConsent: true,
   });
   final prefs = await SharedPreferences.getInstance();

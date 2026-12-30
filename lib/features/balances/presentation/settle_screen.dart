@@ -109,6 +109,8 @@ class _SettleScreenState extends ConsumerState<SettleScreen> {
     final memberMap = ref.watch(memberMapProvider);
     final recipient = memberMap[_to];
     final iban = recipient?.iban;
+    // The creditor records money they already have; no IBAN needed.
+    final receiving = _to == uid;
     // Whoever is selected stays in the list even if the candidates stop
     // listing them (a deleted member's balance can reach zero while this
     // screen is open); a dropdown whose value has no item throws.
@@ -144,6 +146,8 @@ class _SettleScreenState extends ConsumerState<SettleScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            Text(receiving ? l.settleReceiveHint : l.settlePayHint),
+            const SizedBox(height: 16),
             picker(l.from, _from, (v) => setState(() {
                   _from = v;
                   _refillSuggested();
@@ -168,7 +172,9 @@ class _SettleScreenState extends ConsumerState<SettleScreen> {
             Text(l.partialPaymentHint,
                 textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 16),
-            if (iban != null && iban.isNotEmpty)
+            if (receiving)
+              const SizedBox.shrink()
+            else if (iban != null && iban.isNotEmpty)
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.account_balance_outlined),
@@ -195,15 +201,12 @@ class _SettleScreenState extends ConsumerState<SettleScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: FilledButton(
-            onPressed: _saving ? null : () => _save(household.id),
-            child: _saving
-                ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(l.markAsPaid),
-          ),
+      bottomNavigationBar: BottomActionBar(
+        child: FilledButton(
+          onPressed: _saving ? null : () => _save(household.id),
+          child: _saving
+              ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              : Text(receiving ? l.gotPaid : l.markAsPaid),
         ),
       ),
     );

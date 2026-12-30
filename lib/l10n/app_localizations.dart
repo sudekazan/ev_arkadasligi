@@ -145,6 +145,12 @@ abstract class AppLocalizations {
   /// **'Vazgeç'**
   String get cancel;
 
+  /// No description provided for @change.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değiştir'**
+  String get change;
+
   /// No description provided for @clear.
   ///
   /// In tr, this message translates to:
@@ -604,8 +610,8 @@ abstract class AppLocalizations {
   /// No description provided for @inviteShareText.
   ///
   /// In tr, this message translates to:
-  /// **'Ödeşelim\'de evimize katıl! Uygulamayı aç, \"Kodla katıl\"a dokun ve şu kodu gir: {code}'**
-  String inviteShareText(String code);
+  /// **'Ödeşelim\'de evimize katıl!\n1. Uygulamayı indir: {link}\n2. \"Kodla katıl\"a dokun ve şu kodu gir: {code}'**
+  String inviteShareText(String link, String code);
 
   /// No description provided for @continueToHome.
   ///
@@ -751,6 +757,12 @@ abstract class AppLocalizations {
   /// **'Hesaplar denk, kimsenin kimseye borcu yok.'**
   String get allSettled;
 
+  /// No description provided for @aloneBalance.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev arkadaşların katılınca borçlar burada görünür.'**
+  String get aloneBalance;
+
   /// No description provided for @youOweOne.
   ///
   /// In tr, this message translates to:
@@ -805,17 +817,17 @@ abstract class AppLocalizations {
   /// **'{from} → {to}'**
   String transferLine(String from, String to);
 
-  /// No description provided for @pay.
-  ///
-  /// In tr, this message translates to:
-  /// **'Öde'**
-  String get pay;
-
   /// No description provided for @remind.
   ///
   /// In tr, this message translates to:
   /// **'Hatırlat'**
   String get remind;
+
+  /// No description provided for @gotPaid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ödeme aldım'**
+  String get gotPaid;
 
   /// No description provided for @reminderSent.
   ///
@@ -871,6 +883,18 @@ abstract class AppLocalizations {
   /// **'Bir gider eklediğinde kimin kime borçlu olduğu burada görünür.'**
   String get homeEmptyBody;
 
+  /// No description provided for @homeAloneTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Evde şimdilik tek kişisin'**
+  String get homeAloneTitle;
+
+  /// No description provided for @homeAloneBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev arkadaşlarını davet et; katıldıklarında giderler aranızda bölünür.'**
+  String get homeAloneBody;
+
   /// No description provided for @recordPayment.
   ///
   /// In tr, this message translates to:
@@ -892,8 +916,20 @@ abstract class AppLocalizations {
   /// No description provided for @partialPaymentHint.
   ///
   /// In tr, this message translates to:
-  /// **'Tamamını ya da bir kısmını ödeyebilirsin.'**
+  /// **'Tamamını ya da bir kısmını girebilirsin.'**
   String get partialPaymentHint;
+
+  /// No description provided for @settlePayHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ödeşelim para göndermez. Ödemeyi bankandan ya da elden yap, sonra burada kaydet.'**
+  String get settlePayHint;
+
+  /// No description provided for @settleReceiveHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sana elden ya da bankadan ödeme yapıldıysa burada kaydet; borç buna göre azalır.'**
+  String get settleReceiveHint;
 
   /// No description provided for @recipientIban.
   ///
@@ -973,6 +1009,18 @@ abstract class AppLocalizations {
   /// **'Açıklama'**
   String get description;
 
+  /// No description provided for @descriptionOptional.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklama (isteğe bağlı)'**
+  String get descriptionOptional;
+
+  /// No description provided for @describeOrPickCategory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kısaca yaz ya da bir kategori seç'**
+  String get describeOrPickCategory;
+
   /// No description provided for @amount.
   ///
   /// In tr, this message translates to:
@@ -1032,6 +1080,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bölüşme toplamı tutmuyor'**
   String get fixSplitFirst;
+
+  /// No description provided for @expenseSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gider kaydedildi.'**
+  String get expenseSaved;
 
   /// No description provided for @paidByOn.
   ///
@@ -1189,6 +1243,18 @@ abstract class AppLocalizations {
   /// **'Eşit'**
   String get splitEqual;
 
+  /// No description provided for @splitEqualAmong.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kişi eşit bölüşüyor'**
+  String splitEqualAmong(int count);
+
+  /// No description provided for @splitPerPerson.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişi başı {amount}'**
+  String splitPerPerson(String amount);
+
   /// No description provided for @splitExact.
   ///
   /// In tr, this message translates to:
@@ -1218,6 +1284,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'En az bir kişi seç'**
   String get splitNoParticipants;
+
+  /// No description provided for @splitAloneHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Evde tek kişi olduğun için bu gider yalnızca sana yazılır. Ev arkadaşların katılınca gideri düzenleyip onları ekleyebilirsin.'**
+  String get splitAloneHint;
 
   /// No description provided for @splitInvalidNumber.
   ///

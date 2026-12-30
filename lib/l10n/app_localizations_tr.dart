@@ -34,6 +34,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cancel => 'Vazgeç';
 
   @override
+  String get change => 'Değiştir';
+
+  @override
   String get clear => 'Temizle';
 
   @override
@@ -280,8 +283,8 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ev arkadaşlarını davet et: bu kodu paylaş, uygulamada \"Kodla katıl\" ile girsinler.';
 
   @override
-  String inviteShareText(String code) {
-    return 'Ödeşelim\'de evimize katıl! Uygulamayı aç, \"Kodla katıl\"a dokun ve şu kodu gir: $code';
+  String inviteShareText(String link, String code) {
+    return 'Ödeşelim\'de evimize katıl!\n1. Uygulamayı indir: $link\n2. \"Kodla katıl\"a dokun ve şu kodu gir: $code';
   }
 
   @override
@@ -375,6 +378,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get allSettled => 'Hesaplar denk, kimsenin kimseye borcu yok.';
 
   @override
+  String get aloneBalance =>
+      'Ev arkadaşların katılınca borçlar burada görünür.';
+
+  @override
   String youOweOne(String name, String amount) {
     return '$name $amount borçlusun';
   }
@@ -412,10 +419,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get pay => 'Öde';
+  String get remind => 'Hatırlat';
 
   @override
-  String get remind => 'Hatırlat';
+  String get gotPaid => 'Ödeme aldım';
 
   @override
   String get reminderSent => 'Hatırlatma gönderildi.';
@@ -448,6 +455,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bir gider eklediğinde kimin kime borçlu olduğu burada görünür.';
 
   @override
+  String get homeAloneTitle => 'Evde şimdilik tek kişisin';
+
+  @override
+  String get homeAloneBody =>
+      'Ev arkadaşlarını davet et; katıldıklarında giderler aranızda bölünür.';
+
+  @override
   String get recordPayment => 'Ödeme kaydet';
 
   @override
@@ -457,7 +471,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get to => 'Kime';
 
   @override
-  String get partialPaymentHint => 'Tamamını ya da bir kısmını ödeyebilirsin.';
+  String get partialPaymentHint => 'Tamamını ya da bir kısmını girebilirsin.';
+
+  @override
+  String get settlePayHint =>
+      'Ödeşelim para göndermez. Ödemeyi bankandan ya da elden yap, sonra burada kaydet.';
+
+  @override
+  String get settleReceiveHint =>
+      'Sana elden ya da bankadan ödeme yapıldıysa burada kaydet; borç buna göre azalır.';
 
   @override
   String recipientIban(String name) {
@@ -505,6 +527,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get description => 'Açıklama';
 
   @override
+  String get descriptionOptional => 'Açıklama (isteğe bağlı)';
+
+  @override
+  String get describeOrPickCategory => 'Kısaca yaz ya da bir kategori seç';
+
+  @override
   String get amount => 'Tutar';
 
   @override
@@ -533,6 +561,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get fixSplitFirst => 'Bölüşme toplamı tutmuyor';
+
+  @override
+  String get expenseSaved => 'Gider kaydedildi.';
 
   @override
   String paidByOn(String name, String date) {
@@ -622,6 +653,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get splitEqual => 'Eşit';
 
   @override
+  String splitEqualAmong(int count) {
+    return '$count kişi eşit bölüşüyor';
+  }
+
+  @override
+  String splitPerPerson(String amount) {
+    return 'Kişi başı $amount';
+  }
+
+  @override
   String get splitExact => 'Tutar';
 
   @override
@@ -635,6 +676,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get splitNoParticipants => 'En az bir kişi seç';
+
+  @override
+  String get splitAloneHint =>
+      'Evde tek kişi olduğun için bu gider yalnızca sana yazılır. Ev arkadaşların katılınca gideri düzenleyip onları ekleyebilirsin.';
 
   @override
   String get splitInvalidNumber => 'Geçersiz sayı var';
