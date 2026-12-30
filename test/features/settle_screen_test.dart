@@ -62,6 +62,28 @@ void main() {
     expect(find.text('HOME'), findsOneWidget);
   });
 
+  testWidgets('the creditor records a payment they received', (tester) async {
+    final repo = FakeExpenseRepository();
+    await pumpScreen(
+      tester,
+      const SettleScreen(fromUid: 'b', toUid: 'a', amountMinor: 15000),
+      uid: 'a',
+      members: members,
+      repo: repo,
+      expenses: expenses,
+    );
+    final l = l10nOf(tester);
+
+    expect(find.text(l.settleReceiveHint), findsOneWidget);
+    // Their own IBAN is no use to them here.
+    expect(find.byTooltip(l.copyIban), findsNothing);
+    await tester.tap(find.widgetWithText(FilledButton, l.gotPaid));
+    await tester.pumpAndSettle();
+
+    final s = repo.settlements.single;
+    expect((s.fromUid, s.toUid, s.amountMinor, s.createdBy), ('b', 'a', 15000, 'a'));
+  });
+
   testWidgets('records a partial payment', (tester) async {
     final repo = await open(tester);
 

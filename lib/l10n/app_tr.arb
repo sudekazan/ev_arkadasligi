@@ -259,8 +259,8 @@
       }
     }
   },
-  "pay": "Öde",
   "remind": "Hatırlat",
+  "gotPaid": "Ödeme aldım",
   "reminderSent": "Hatırlatma gönderildi.",
   "pendingBills": "Tutar bekleyen faturalar",
   "enterAmount": "Tutarı gir",
@@ -282,7 +282,9 @@
   "recordPayment": "Ödeme kaydet",
   "from": "Kimden",
   "to": "Kime",
-  "partialPaymentHint": "Tamamını ya da bir kısmını ödeyebilirsin.",
+  "partialPaymentHint": "Tamamını ya da bir kısmını girebilirsin.",
+  "settlePayHint": "Ödeşelim para göndermez. Ödemeyi bankandan ya da elden yap, sonra burada kaydet.",
+  "settleReceiveHint": "Sana elden ya da bankadan ödeme yapıldıysa burada kaydet; borç buna göre azalır.",
   "recipientIban": "{name} IBAN",
   "@recipientIban": {
     "placeholders": {

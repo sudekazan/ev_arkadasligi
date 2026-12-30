@@ -20,6 +20,11 @@ const MESSAGES: Record<string, Record<Lang, Template>> = {
     en: (p) => ({ title: p.household, body: `${p.actor} recorded paying you ${p.amount}` }),
     de: (p) => ({ title: p.household, body: `${p.actor} hat eine Zahlung von ${p.amount} an dich eingetragen` }),
   },
+  settlementReceived: {
+    tr: (p) => ({ title: p.household, body: `${p.amount} ödemen kaydedildi. Alan: ${p.recipient}` }),
+    en: (p) => ({ title: p.household, body: `Your ${p.amount} payment to ${p.recipient} was recorded` }),
+    de: (p) => ({ title: p.household, body: `Deine Zahlung von ${p.amount} an ${p.recipient} wurde erfasst` }),
+  },
   reminder: {
     tr: (p) => ({ title: p.household, body: `${p.actor} hatırlatıyor: ona ${p.amount} borcun var` }),
     en: (p) => ({ title: p.household, body: `${p.actor} reminds you that you owe them ${p.amount}` }),

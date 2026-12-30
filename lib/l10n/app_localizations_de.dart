@@ -421,10 +421,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get pay => 'Bezahlen';
+  String get remind => 'Erinnern';
 
   @override
-  String get remind => 'Erinnern';
+  String get gotPaid => 'Zahlung erhalten';
 
   @override
   String get reminderSent => 'Erinnerung gesendet.';
@@ -473,7 +473,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get to => 'An';
 
   @override
-  String get partialPaymentHint => 'Du kannst alles oder einen Teil bezahlen.';
+  String get partialPaymentHint =>
+      'Du kannst den ganzen Betrag oder einen Teil eingeben.';
+
+  @override
+  String get settlePayHint =>
+      'Ödeşelim überweist kein Geld. Bezahle per Überweisung oder bar und erfasse es dann hier.';
+
+  @override
+  String get settleReceiveHint =>
+      'Wenn du bar oder per Überweisung bezahlt wurdest, erfasse es hier; die Schuld sinkt entsprechend.';
 
   @override
   String recipientIban(String name) {

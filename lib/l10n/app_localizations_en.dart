@@ -414,10 +414,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pay => 'Pay';
+  String get remind => 'Remind';
 
   @override
-  String get remind => 'Remind';
+  String get gotPaid => 'I got paid';
 
   @override
   String get reminderSent => 'Reminder sent.';
@@ -466,7 +466,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get to => 'To';
 
   @override
-  String get partialPaymentHint => 'You can pay all or part of it.';
+  String get partialPaymentHint => 'You can enter all or part of it.';
+
+  @override
+  String get settlePayHint =>
+      'Ödeşelim doesn\'t move money. Pay by bank transfer or cash, then record it here.';
+
+  @override
+  String get settleReceiveHint =>
+      'If you were paid in cash or by bank transfer, record it here and the debt goes down.';
 
   @override
   String recipientIban(String name) {

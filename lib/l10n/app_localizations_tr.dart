@@ -416,10 +416,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get pay => 'Öde';
+  String get remind => 'Hatırlat';
 
   @override
-  String get remind => 'Hatırlat';
+  String get gotPaid => 'Ödeme aldım';
 
   @override
   String get reminderSent => 'Hatırlatma gönderildi.';
@@ -468,7 +468,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get to => 'Kime';
 
   @override
-  String get partialPaymentHint => 'Tamamını ya da bir kısmını ödeyebilirsin.';
+  String get partialPaymentHint => 'Tamamını ya da bir kısmını girebilirsin.';
+
+  @override
+  String get settlePayHint =>
+      'Ödeşelim para göndermez. Ödemeyi bankandan ya da elden yap, sonra burada kaydet.';
+
+  @override
+  String get settleReceiveHint =>
+      'Sana elden ya da bankadan ödeme yapıldıysa burada kaydet; borç buna göre azalır.';
 
   @override
   String recipientIban(String name) {

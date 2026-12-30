@@ -277,31 +277,41 @@ class _TransferTileState extends ConsumerState<_TransferTile> {
     String name(String id) => id == uid ? l.you : memberDisplayName(context, members, id);
     final amount = formatMoney(context, t.amountMinor, widget.household.currency);
 
-    Widget? action;
-    if (t.fromUid == uid) {
-      action = FilledButton.tonal(
-        onPressed: () => context.push(
-            '${Routes.settle}?from=${t.fromUid}&to=${t.toUid}&amount=${t.amountMinor}'),
-        child: Text(l.pay),
-      );
-    } else if (t.toUid == uid) {
-      action = OutlinedButton(
-        onPressed: _sending ? null : _remind,
-        child: Text(l.remind),
-      );
-    }
     final color = t.fromUid == uid
         ? context.moneyColors.owe
         : (t.toUid == uid ? context.moneyColors.owed : null);
-    return ListTile(
+    void record() => context.push(
+        '${Routes.settle}?from=${t.fromUid}&to=${t.toUid}&amount=${t.amountMinor}');
+    // Only the two people involved and admins may record a payment.
+    final others = t.fromUid != uid && t.toUid != uid;
+    final isAdmin = uid != null && widget.household.isAdmin(uid);
+
+    final tile = ListTile(
       leading: MemberAvatar(emoji: members[t.fromUid]?.avatarEmoji ?? '👤'),
       title: Text(l.transferLine(name(t.fromUid), name(t.toUid))),
       subtitle: Text(amount, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
-      trailing: action,
-      onTap: t.fromUid != uid && t.toUid != uid
-          ? () => context.push(
-              '${Routes.settle}?from=${t.fromUid}&to=${t.toUid}&amount=${t.amountMinor}')
-          : null,
+      onTap: others && isAdmin ? record : null,
+    );
+    if (others) return tile;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        tile,
+        Padding(
+          // Lines the buttons up with the names above.
+          padding: const EdgeInsets.fromLTRB(72, 0, 16, 8),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: t.fromUid == uid
+                ? [FilledButton.tonal(onPressed: record, child: Text(l.recordPayment))]
+                : [
+                    FilledButton.tonal(onPressed: record, child: Text(l.gotPaid)),
+                    OutlinedButton(onPressed: _sending ? null : _remind, child: Text(l.remind)),
+                  ],
+          ),
+        ),
+      ],
     );
   }
 }

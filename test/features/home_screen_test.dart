@@ -66,4 +66,24 @@ void main() {
     expect(find.widgetWithText(FilledButton, l.addExpense), findsOneWidget);
     expect(find.text(l.inviteHousemates), findsNothing);
   });
+
+  testWidgets('the creditor can record a payment or send a reminder', (tester) async {
+    await open(tester,
+        members: [ayse, burak], expenses: [paidByAyse(const {'a': 5000, 'b': 5000})]);
+    final l = l10nOf(tester);
+
+    expect(find.widgetWithText(FilledButton, l.gotPaid), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, l.remind), findsOneWidget);
+  });
+
+  testWidgets('the debtor records a payment, nothing suggests sending money', (tester) async {
+    await open(tester,
+        uid: 'b',
+        members: [ayse, burak],
+        expenses: [paidByAyse(const {'a': 5000, 'b': 5000})]);
+    final l = l10nOf(tester);
+
+    expect(find.widgetWithText(FilledButton, l.recordPayment), findsOneWidget);
+    expect(find.text(l.remind), findsNothing);
+  });
 }

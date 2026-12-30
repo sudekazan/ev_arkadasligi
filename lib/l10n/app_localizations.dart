@@ -811,17 +811,17 @@ abstract class AppLocalizations {
   /// **'{from} → {to}'**
   String transferLine(String from, String to);
 
-  /// No description provided for @pay.
-  ///
-  /// In tr, this message translates to:
-  /// **'Öde'**
-  String get pay;
-
   /// No description provided for @remind.
   ///
   /// In tr, this message translates to:
   /// **'Hatırlat'**
   String get remind;
+
+  /// No description provided for @gotPaid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ödeme aldım'**
+  String get gotPaid;
 
   /// No description provided for @reminderSent.
   ///
@@ -910,8 +910,20 @@ abstract class AppLocalizations {
   /// No description provided for @partialPaymentHint.
   ///
   /// In tr, this message translates to:
-  /// **'Tamamını ya da bir kısmını ödeyebilirsin.'**
+  /// **'Tamamını ya da bir kısmını girebilirsin.'**
   String get partialPaymentHint;
+
+  /// No description provided for @settlePayHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ödeşelim para göndermez. Ödemeyi bankandan ya da elden yap, sonra burada kaydet.'**
+  String get settlePayHint;
+
+  /// No description provided for @settleReceiveHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sana elden ya da bankadan ödeme yapıldıysa burada kaydet; borç buna göre azalır.'**
+  String get settleReceiveHint;
 
   /// No description provided for @recipientIban.
   ///
