@@ -62,26 +62,21 @@ class HomeScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: _BalanceCard(household: household, transfers: transfers),
           ),
-          if (expenses.isEmpty && !ref.watch(balancesLoadingProvider))
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                      Text(l.homeEmptyTitle, style: Theme.of(context).textTheme.titleMedium),
-                      const SizedBox(height: 8),
-                      Text(l.homeEmptyBody, textAlign: TextAlign.center),
-                      const SizedBox(height: 12),
-                      FilledButton.tonal(
-                        onPressed: () => context.push(Routes.houseSettings),
-                        child: Text(l.inviteHousemates),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+          // Nothing can be split until someone joins, so the invite stays here
+          // even after the first expense.
+          if (household.memberIds.length <= 1)
+            _PromptCard(
+              title: l.homeAloneTitle,
+              body: l.homeAloneBody,
+              actionLabel: l.inviteHousemates,
+              onAction: () => context.push(Routes.houseSettings),
+            )
+          else if (expenses.isEmpty && !ref.watch(balancesLoadingProvider))
+            _PromptCard(
+              title: l.homeEmptyTitle,
+              body: l.homeEmptyBody,
+              actionLabel: l.addExpense,
+              onAction: () => context.push(Routes.expenseNew),
             ),
           if (transfers.isNotEmpty) ...[
             SectionHeader(l.whoOwesWhom),
@@ -112,6 +107,42 @@ class HomeScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The one next step for a household that has nobody or nothing in it yet.
+class _PromptCard extends StatelessWidget {
+  const _PromptCard({
+    required this.title,
+    required this.body,
+    required this.actionLabel,
+    required this.onAction,
+  });
+
+  final String title;
+  final String body;
+  final String actionLabel;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(title,
+                    style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
+                const SizedBox(height: 8),
+                Text(body, textAlign: TextAlign.center),
+                const SizedBox(height: 12),
+                FilledButton.tonal(onPressed: onAction, child: Text(actionLabel)),
+              ],
+            ),
+          ),
+        ),
+      );
 }
 
 class _HouseholdSwitcher extends ConsumerWidget {
@@ -171,7 +202,7 @@ class _BalanceCard extends ConsumerWidget {
           ? l.owesYouOne(name(toMe.first.fromUid), money(net))
           : l.theyOweYouTotal(money(net));
     } else {
-      headline = l.allSettled;
+      headline = household.memberIds.length <= 1 ? l.aloneBalance : l.allSettled;
     }
     final status = net < 0 ? l.statusOwe : (net > 0 ? l.statusOwed : l.statusSettled);
 

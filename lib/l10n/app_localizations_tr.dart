@@ -280,8 +280,8 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ev arkadaşlarını davet et: bu kodu paylaş, uygulamada \"Kodla katıl\" ile girsinler.';
 
   @override
-  String inviteShareText(String code) {
-    return 'Ödeşelim\'de evimize katıl! Uygulamayı aç, \"Kodla katıl\"a dokun ve şu kodu gir: $code';
+  String inviteShareText(String link, String code) {
+    return 'Ödeşelim\'de evimize katıl!\n1. Uygulamayı indir: $link\n2. \"Kodla katıl\"a dokun ve şu kodu gir: $code';
   }
 
   @override
@@ -375,6 +375,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get allSettled => 'Hesaplar denk, kimsenin kimseye borcu yok.';
 
   @override
+  String get aloneBalance =>
+      'Ev arkadaşların katılınca borçlar burada görünür.';
+
+  @override
   String youOweOne(String name, String amount) {
     return '$name $amount borçlusun';
   }
@@ -446,6 +450,13 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get homeEmptyBody =>
       'Bir gider eklediğinde kimin kime borçlu olduğu burada görünür.';
+
+  @override
+  String get homeAloneTitle => 'Evde şimdilik tek kişisin';
+
+  @override
+  String get homeAloneBody =>
+      'Ev arkadaşlarını davet et; katıldıklarında giderler aranızda bölünür.';
 
   @override
   String get recordPayment => 'Ödeme kaydet';
@@ -638,6 +649,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get splitNoParticipants => 'En az bir kişi seç';
+
+  @override
+  String get splitAloneHint =>
+      'Evde tek kişi olduğun için bu gider yalnızca sana yazılır. Ev arkadaşların katılınca gideri düzenleyip onları ekleyebilirsin.';
 
   @override
   String get splitInvalidNumber => 'Geçersiz sayı var';

@@ -390,13 +390,21 @@ class _ExpenseEditScreenState extends ConsumerState<ExpenseEditScreen> {
               subtitle: Text(dateText),
               onTap: _pickDate,
             ),
-            SectionHeader(l.split),
-            SplitEditor(
-              controller: _split!,
-              members: members,
-              currency: household.currency,
-              amountMinor: amount ?? 0,
-            ),
+            if (!_isEdit && members.length == 1)
+              // Nobody to split with yet; say so instead of a one-row split.
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(l.splitAloneHint),
+              )
+            else ...[
+              SectionHeader(l.split),
+              SplitEditor(
+                controller: _split!,
+                members: members,
+                currency: household.currency,
+                amountMinor: amount ?? 0,
+              ),
+            ],
             const SizedBox(height: 16),
             TextFormField(
               controller: _note,

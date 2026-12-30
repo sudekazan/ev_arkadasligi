@@ -604,8 +604,8 @@ abstract class AppLocalizations {
   /// No description provided for @inviteShareText.
   ///
   /// In tr, this message translates to:
-  /// **'Ödeşelim\'de evimize katıl! Uygulamayı aç, \"Kodla katıl\"a dokun ve şu kodu gir: {code}'**
-  String inviteShareText(String code);
+  /// **'Ödeşelim\'de evimize katıl!\n1. Uygulamayı indir: {link}\n2. \"Kodla katıl\"a dokun ve şu kodu gir: {code}'**
+  String inviteShareText(String link, String code);
 
   /// No description provided for @continueToHome.
   ///
@@ -751,6 +751,12 @@ abstract class AppLocalizations {
   /// **'Hesaplar denk, kimsenin kimseye borcu yok.'**
   String get allSettled;
 
+  /// No description provided for @aloneBalance.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev arkadaşların katılınca borçlar burada görünür.'**
+  String get aloneBalance;
+
   /// No description provided for @youOweOne.
   ///
   /// In tr, this message translates to:
@@ -870,6 +876,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bir gider eklediğinde kimin kime borçlu olduğu burada görünür.'**
   String get homeEmptyBody;
+
+  /// No description provided for @homeAloneTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Evde şimdilik tek kişisin'**
+  String get homeAloneTitle;
+
+  /// No description provided for @homeAloneBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev arkadaşlarını davet et; katıldıklarında giderler aranızda bölünür.'**
+  String get homeAloneBody;
 
   /// No description provided for @recordPayment.
   ///
@@ -1224,6 +1242,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'En az bir kişi seç'**
   String get splitNoParticipants;
+
+  /// No description provided for @splitAloneHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Evde tek kişi olduğun için bu gider yalnızca sana yazılır. Ev arkadaşların katılınca gideri düzenleyip onları ekleyebilirsin.'**
+  String get splitAloneHint;
 
   /// No description provided for @splitInvalidNumber.
   ///

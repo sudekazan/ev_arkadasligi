@@ -279,8 +279,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Invite your housemates: share this code and they enter it under \"Join with code\".';
 
   @override
-  String inviteShareText(String code) {
-    return 'Join our household on Ödeşelim! Open the app, tap \"Join with code\" and enter: $code';
+  String inviteShareText(String link, String code) {
+    return 'Join our household on Ödeşelim!\n1. Get the app: $link\n2. Tap \"Join with code\" and enter: $code';
   }
 
   @override
@@ -374,6 +374,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allSettled => 'All square, nobody owes anything.';
 
   @override
+  String get aloneBalance => 'Balances show up here once your housemates join.';
+
+  @override
   String youOweOne(String name, String amount) {
     return 'You owe $name $amount';
   }
@@ -445,6 +448,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get homeEmptyBody =>
       'Once you add an expense, you\'ll see who owes whom here.';
+
+  @override
+  String get homeAloneTitle => 'It\'s just you for now';
+
+  @override
+  String get homeAloneBody =>
+      'Invite your housemates; once they join, expenses are split between you.';
 
   @override
   String get recordPayment => 'Record a payment';
@@ -637,6 +647,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splitNoParticipants => 'Select at least one person';
+
+  @override
+  String get splitAloneHint =>
+      'You\'re the only one in the household, so this expense is all yours. Once your housemates join, edit it to add them.';
 
   @override
   String get splitInvalidNumber => 'There is an invalid number';

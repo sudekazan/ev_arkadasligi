@@ -108,9 +108,12 @@
   },
   "inviteTitle": "Evin hazır!",
   "inviteBody": "Ev arkadaşlarını davet et: bu kodu paylaş, uygulamada \"Kodla katıl\" ile girsinler.",
-  "inviteShareText": "Ödeşelim'de evimize katıl! Uygulamayı aç, \"Kodla katıl\"a dokun ve şu kodu gir: {code}",
+  "inviteShareText": "Ödeşelim'de evimize katıl!\n1. Uygulamayı indir: {link}\n2. \"Kodla katıl\"a dokun ve şu kodu gir: {code}",
   "@inviteShareText": {
     "placeholders": {
+      "link": {
+        "type": "String"
+      },
       "code": {
         "type": "String"
       }
@@ -202,6 +205,7 @@
   },
   "inviteHousemates": "Ev arkadaşlarını davet et",
   "allSettled": "Hesaplar denk, kimsenin kimseye borcu yok.",
+  "aloneBalance": "Ev arkadaşların katılınca borçlar burada görünür.",
   "youOweOne": "{name} {amount} borçlusun",
   "@youOweOne": {
     "placeholders": {
@@ -273,6 +277,8 @@
   "recentActivity": "Son etkinlikler",
   "homeEmptyTitle": "İlk gideri ekle",
   "homeEmptyBody": "Bir gider eklediğinde kimin kime borçlu olduğu burada görünür.",
+  "homeAloneTitle": "Evde şimdilik tek kişisin",
+  "homeAloneBody": "Ev arkadaşlarını davet et; katıldıklarında giderler aranızda bölünür.",
   "recordPayment": "Ödeme kaydet",
   "from": "Kimden",
   "to": "Kime",
@@ -377,6 +383,7 @@
   "splitShares": "Pay",
   "sharesSuffix": "pay",
   "splitNoParticipants": "En az bir kişi seç",
+  "splitAloneHint": "Evde tek kişi olduğun için bu gider yalnızca sana yazılır. Ev arkadaşların katılınca gideri düzenleyip onları ekleyebilirsin.",
   "splitInvalidNumber": "Geçersiz sayı var",
   "splitMissing": "{amount} eksik",
   "@splitMissing": {

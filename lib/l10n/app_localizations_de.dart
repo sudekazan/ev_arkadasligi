@@ -285,8 +285,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Lade deine Mitbewohner ein: Teile diesen Code, sie geben ihn unter „Mit Code beitreten“ ein.';
 
   @override
-  String inviteShareText(String code) {
-    return 'Tritt unserer WG bei Ödeşelim bei! Öffne die App, tippe auf „Mit Code beitreten“ und gib ein: $code';
+  String inviteShareText(String link, String code) {
+    return 'Tritt unserer WG bei Ödeşelim bei!\n1. Lade die App: $link\n2. Tippe auf „Mit Code beitreten“ und gib ein: $code';
   }
 
   @override
@@ -380,6 +380,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get allSettled => 'Alles ausgeglichen, niemand schuldet etwas.';
 
   @override
+  String get aloneBalance =>
+      'Sobald deine Mitbewohner dabei sind, siehst du hier die Schulden.';
+
+  @override
   String youOweOne(String name, String amount) {
     return 'Du schuldest $name $amount';
   }
@@ -451,6 +455,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get homeEmptyBody =>
       'Sobald du eine Ausgabe einträgst, siehst du hier, wer wem etwas schuldet.';
+
+  @override
+  String get homeAloneTitle => 'Du bist noch allein in der WG';
+
+  @override
+  String get homeAloneBody =>
+      'Lade deine Mitbewohner ein; sobald sie dabei sind, werden Ausgaben unter euch aufgeteilt.';
 
   @override
   String get recordPayment => 'Zahlung erfassen';
@@ -644,6 +655,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get splitNoParticipants => 'Wähle mindestens eine Person aus';
+
+  @override
+  String get splitAloneHint =>
+      'Du bist allein in der WG, daher wird diese Ausgabe nur dir zugerechnet. Sobald Mitbewohner dabei sind, kannst du sie in der Ausgabe ergänzen.';
 
   @override
   String get splitInvalidNumber => 'Eine Zahl ist ungültig';
