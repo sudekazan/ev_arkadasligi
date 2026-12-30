@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/utils/iban.dart';
+import '../../../core/widgets/common_widgets.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../auth/data/user_repository.dart';
 import '../../auth/domain/app_user.dart';
@@ -119,11 +120,8 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: FilledButton(onPressed: _saving ? null : _save, child: Text(l.save)),
-        ),
+      bottomNavigationBar: BottomActionBar(
+        child: FilledButton(onPressed: _saving ? null : _save, child: Text(l.save)),
       ),
     );
   }

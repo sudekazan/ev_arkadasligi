@@ -145,6 +145,12 @@ abstract class AppLocalizations {
   /// **'Vazgeç'**
   String get cancel;
 
+  /// No description provided for @change.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değiştir'**
+  String get change;
+
   /// No description provided for @clear.
   ///
   /// In tr, this message translates to:
@@ -1003,6 +1009,18 @@ abstract class AppLocalizations {
   /// **'Açıklama'**
   String get description;
 
+  /// No description provided for @descriptionOptional.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklama (isteğe bağlı)'**
+  String get descriptionOptional;
+
+  /// No description provided for @describeOrPickCategory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kısaca yaz ya da bir kategori seç'**
+  String get describeOrPickCategory;
+
   /// No description provided for @amount.
   ///
   /// In tr, this message translates to:
@@ -1224,6 +1242,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Eşit'**
   String get splitEqual;
+
+  /// No description provided for @splitEqualAmong.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kişi eşit bölüşüyor'**
+  String splitEqualAmong(int count);
+
+  /// No description provided for @splitPerPerson.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişi başı {amount}'**
+  String splitPerPerson(String amount);
 
   /// No description provided for @splitExact.
   ///

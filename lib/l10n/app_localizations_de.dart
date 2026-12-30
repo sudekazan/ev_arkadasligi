@@ -34,6 +34,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cancel => 'Abbrechen';
 
   @override
+  String get change => 'Ändern';
+
+  @override
   String get clear => 'Leeren';
 
   @override
@@ -530,6 +533,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get description => 'Beschreibung';
 
   @override
+  String get descriptionOptional => 'Beschreibung (optional)';
+
+  @override
+  String get describeOrPickCategory =>
+      'Beschreibe sie oder wähle eine Kategorie';
+
+  @override
   String get amount => 'Betrag';
 
   @override
@@ -649,6 +659,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get splitEqual => 'Gleichmäßig';
+
+  @override
+  String splitEqualAmong(int count) {
+    return 'Gleichmäßig auf $count Personen aufgeteilt';
+  }
+
+  @override
+  String splitPerPerson(String amount) {
+    return '$amount pro Person';
+  }
 
   @override
   String get splitExact => 'Nach Betrag';

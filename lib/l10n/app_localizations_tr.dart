@@ -34,6 +34,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cancel => 'Vazgeç';
 
   @override
+  String get change => 'Değiştir';
+
+  @override
   String get clear => 'Temizle';
 
   @override
@@ -524,6 +527,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get description => 'Açıklama';
 
   @override
+  String get descriptionOptional => 'Açıklama (isteğe bağlı)';
+
+  @override
+  String get describeOrPickCategory => 'Kısaca yaz ya da bir kategori seç';
+
+  @override
   String get amount => 'Tutar';
 
   @override
@@ -642,6 +651,16 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get splitEqual => 'Eşit';
+
+  @override
+  String splitEqualAmong(int count) {
+    return '$count kişi eşit bölüşüyor';
+  }
+
+  @override
+  String splitPerPerson(String amount) {
+    return 'Kişi başı $amount';
+  }
 
   @override
   String get splitExact => 'Tutar';

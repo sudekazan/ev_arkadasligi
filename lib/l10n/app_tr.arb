@@ -8,6 +8,7 @@
   "add": "Ekle",
   "back": "Geri",
   "cancel": "Vazgeç",
+  "change": "Değiştir",
   "clear": "Temizle",
   "close": "Kapat",
   "copy": "Kopyala",
@@ -312,6 +313,8 @@
   "editExpense": "Gideri düzenle",
   "enterBillAmount": "Fatura tutarını gir",
   "description": "Açıklama",
+  "descriptionOptional": "Açıklama (isteğe bağlı)",
+  "describeOrPickCategory": "Kısaca yaz ya da bir kategori seç",
   "amount": "Tutar",
   "paidBy": "Ödeyen",
   "category": "Kategori",
@@ -380,6 +383,22 @@
   "categoryHomeGoods": "Ev eşyası",
   "categoryOther": "Diğer",
   "splitEqual": "Eşit",
+  "splitEqualAmong": "{count} kişi eşit bölüşüyor",
+  "@splitEqualAmong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "splitPerPerson": "Kişi başı {amount}",
+  "@splitPerPerson": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "splitExact": "Tutar",
   "splitPercent": "Yüzde",
   "splitShares": "Pay",

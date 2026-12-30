@@ -57,7 +57,7 @@ void main() {
     expect(repo.savedExpenses, isEmpty);
   });
 
-  testWidgets('a missing description blocks saving', (tester) async {
+  testWidgets('without a description, a category has to be picked', (tester) async {
     final repo = await open(tester);
     final l = l10nOf(tester);
 
@@ -66,8 +66,16 @@ void main() {
     await tester.tap(saveButton(tester));
     await tester.pumpAndSettle();
 
-    expect(find.text(l.requiredField), findsOneWidget);
+    expect(find.text(l.describeOrPickCategory), findsOneWidget);
     expect(repo.savedExpenses, isEmpty);
+
+    // A category is enough: it names the expense.
+    await tester.tap(find.text(l.categoryElectricity));
+    await tester.pumpAndSettle();
+    expect(find.text(l.describeOrPickCategory), findsNothing);
+    await tester.tap(saveButton(tester));
+    await tester.pumpAndSettle();
+    expect(repo.savedExpenses.single.description, l.categoryElectricity);
   });
 
   testWidgets('the first expense confirms the save and does not open Pro', (tester) async {
@@ -84,5 +92,41 @@ void main() {
     expect(find.text('PRO'), findsNothing);
     expect(find.text('HOME'), findsOneWidget);
     expect(find.text(l.expenseSaved), findsOneWidget);
+  });
+
+  testWidgets('the equal split is one line until it is changed', (tester) async {
+    final repo = await open(tester);
+    final l = l10nOf(tester);
+
+    await tester.enterText(find.byType(TextFormField).first, '100');
+    await tester.enterText(find.widgetWithText(TextFormField, l.description), 'Market');
+    await tester.pumpAndSettle();
+    final change = find.widgetWithText(TextButton, l.change);
+    // The form is a lazy list, so rows below the fold do not exist yet.
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pumpAndSettle();
+    expect(find.text(l.splitEqualAmong(3)), findsOneWidget);
+    expect(find.text(l.splitPerPerson('33,33 ₺ – 33,34 ₺')), findsOneWidget);
+    expect(find.byType(Checkbox), findsNothing);
+
+    await tester.tap(change);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byType(Checkbox).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Checkbox).last);
+    await tester.pumpAndSettle();
+    await tester.tap(saveButton(tester));
+    await tester.pumpAndSettle();
+    expect(repo.savedExpenses.single.shares, {'a': 5000, 'b': 5000});
+  });
+
+  testWidgets('save stays above the keyboard', (tester) async {
+    await open(tester);
+    tester.view.viewInsets = FakeViewPadding(bottom: 300 * tester.view.devicePixelRatio);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+
+    final screen = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    expect(tester.getRect(saveButton(tester)).bottom, lessThanOrEqualTo(screen - 300));
   });
 }

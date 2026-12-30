@@ -29,6 +29,10 @@ class SplitController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether this is still the default: equal, with everyone in it.
+  bool isEqualAmong(List<Member> members) =>
+      type == SplitType.equal && members.every((m) => participants.contains(m.id));
+
   /// Refills the form from a stored `splitInput`.
   void load(SplitType value, Map<String, int> input, {required String locale}) {
     type = value;

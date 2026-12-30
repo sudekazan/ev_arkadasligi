@@ -201,15 +201,12 @@ class _SettleScreenState extends ConsumerState<SettleScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: FilledButton(
-            onPressed: _saving ? null : () => _save(household.id),
-            child: _saving
-                ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(receiving ? l.gotPaid : l.markAsPaid),
-          ),
+      bottomNavigationBar: BottomActionBar(
+        child: FilledButton(
+          onPressed: _saving ? null : () => _save(household.id),
+          child: _saving
+              ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              : Text(receiving ? l.gotPaid : l.markAsPaid),
         ),
       ),
     );
