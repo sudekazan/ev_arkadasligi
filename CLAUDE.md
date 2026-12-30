@@ -47,3 +47,4 @@ GitHub'a her gönderimde testler Actions'ta çalışır (`.github/workflows/test
 - 2026-12-15: Ev arkadaşının Pro'su olan evde Pro ekranı kendi aboneliğini de sunar; "Sınırsız ev" yalnızca abonelik sahibine (mağaza metni dahil).
 - 2026-12-15: İnternet yokken gider ve ödeme kaydı en fazla 4 sn sunucuyu bekler; sonra kayıt telefonda sırada kalır, ekran kapanır (`saveOrQueue`).
 - 2026-12-18: Hesap silinirken uygulama profil belgesini yeniden oluşturmaz (`stopCreatingProfile`); sunucu belgeyi hesap silindikten sonra bir kez daha siler (6 ve öncesi derlemeler için).
+- 2026-12-30: Pro ekranı ilk giderden sonra kendiliğinden açılmaz; yalnızca ücretsiz sınıra gelince ya da kullanıcı kendisi açınca görünür.
