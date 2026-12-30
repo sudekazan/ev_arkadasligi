@@ -156,6 +156,7 @@
   "shares": "Shares",
   "enterValidAmount": "Enter a valid amount",
   "fixSplitFirst": "The split doesn't add up",
+  "expenseSaved": "Expense saved.",
   "paidByOn": "{name} paid · {date}",
   "yourShare": "Your share {amount}",
   "pendingAmount": "Amount pending",

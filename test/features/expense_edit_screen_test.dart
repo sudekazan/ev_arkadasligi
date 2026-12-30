@@ -1,7 +1,6 @@
 import 'package:evarkadasligi/core/money/split_calculator.dart';
 import 'package:evarkadasligi/features/expenses/domain/expense.dart';
 import 'package:evarkadasligi/features/expenses/presentation/expense_edit_screen.dart';
-import 'package:evarkadasligi/features/settings/data/settings_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,7 +9,7 @@ import '../helpers/test_app.dart';
 void main() {
   final members = [member('a', 'Ayşe'), member('b', 'Burak'), member('c', 'Cem')];
 
-  Future<FakeExpenseRepository> open(WidgetTester tester, {bool proIntroShown = true}) async {
+  Future<FakeExpenseRepository> open(WidgetTester tester) async {
     final repo = FakeExpenseRepository();
     await pumpScreen(
       tester,
@@ -18,7 +17,6 @@ void main() {
       uid: 'a',
       members: members,
       repo: repo,
-      prefs: {OnceFlags.proIntroShown: proIntroShown},
     );
     return repo;
   }
@@ -72,8 +70,8 @@ void main() {
     expect(repo.savedExpenses, isEmpty);
   });
 
-  testWidgets('the first expense opens the Pro intro once', (tester) async {
-    final repo = await open(tester, proIntroShown: false);
+  testWidgets('the first expense confirms the save and does not open Pro', (tester) async {
+    final repo = await open(tester);
     final l = l10nOf(tester);
 
     await tester.enterText(find.byType(TextFormField).first, '30');
@@ -83,6 +81,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repo.savedExpenses, hasLength(1));
-    expect(find.text('PRO'), findsOneWidget);
+    expect(find.text('PRO'), findsNothing);
+    expect(find.text('HOME'), findsOneWidget);
+    expect(find.text(l.expenseSaved), findsOneWidget);
   });
 }

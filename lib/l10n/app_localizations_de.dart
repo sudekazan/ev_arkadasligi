@@ -540,6 +540,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fixSplitFirst => 'Die Aufteilung geht nicht auf';
 
   @override
+  String get expenseSaved => 'Ausgabe gespeichert.';
+
+  @override
   String paidByOn(String name, String date) {
     return '$name hat bezahlt · $date';
   }

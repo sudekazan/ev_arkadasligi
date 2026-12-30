@@ -534,6 +534,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fixSplitFirst => 'The split doesn\'t add up';
 
   @override
+  String get expenseSaved => 'Expense saved.';
+
+  @override
   String paidByOn(String name, String date) {
     return '$name paid · $date';
   }

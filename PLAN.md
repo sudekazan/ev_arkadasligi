@@ -202,7 +202,7 @@ Bütün hesaplar `lib/core/money/` altında, Flutter'a bağımlı olmayan saf Da
 
 Uygulama 4 sekmeli bir alt menüyle çalışır: **Ana sayfa, Giderler, Ev, Hesap.** Ana sayfa ve Giderler'de "Gider ekle" yüzen butonu bulunur.
 
-**İlk açılış akışı:** Karşılama (3 kaydırılabilir tanıtım) → Giriş/Kayıt → evi yoksa "Ev oluştur" veya "Kodla katıl" → ev oluşturulduysa davet kodu paylaşım ekranı → Ana sayfa. İlk gider eklendikten sonra kapatılabilir Pro tanıtımı bir kez gösterilir.
+**İlk açılış akışı:** Karşılama (3 kaydırılabilir tanıtım) → Giriş/Kayıt → evi yoksa "Ev oluştur" veya "Kodla katıl" → ev oluşturulduysa davet kodu paylaşım ekranı → Ana sayfa. Pro ekranı kendiliğinden açılmaz; yalnızca ücretsiz sınıra gelince ya da Hesap'tan açılır.
 
 | Ekran | Yol | İçerik |
 | --- | --- | --- |

@@ -1033,6 +1033,12 @@ abstract class AppLocalizations {
   /// **'Bölüşme toplamı tutmuyor'**
   String get fixSplitFirst;
 
+  /// No description provided for @expenseSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gider kaydedildi.'**
+  String get expenseSaved;
+
   /// No description provided for @paidByOn.
   ///
   /// In tr, this message translates to:

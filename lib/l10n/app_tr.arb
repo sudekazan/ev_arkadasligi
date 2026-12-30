@@ -314,6 +314,7 @@
   "shares": "Paylar",
   "enterValidAmount": "Geçerli bir tutar gir",
   "fixSplitFirst": "Bölüşme toplamı tutmuyor",
+  "expenseSaved": "Gider kaydedildi.",
   "paidByOn": "{name} ödedi · {date}",
   "@paidByOn": {
     "placeholders": {

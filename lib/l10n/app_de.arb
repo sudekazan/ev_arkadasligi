@@ -156,6 +156,7 @@
   "shares": "Anteile",
   "enterValidAmount": "Gib einen gültigen Betrag ein",
   "fixSplitFirst": "Die Aufteilung geht nicht auf",
+  "expenseSaved": "Ausgabe gespeichert.",
   "paidByOn": "{name} hat bezahlt · {date}",
   "yourShare": "Dein Anteil {amount}",
   "pendingAmount": "Betrag ausstehend",

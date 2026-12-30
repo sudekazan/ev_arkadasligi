@@ -66,7 +66,6 @@ class OnceFlags {
   final Ref _ref;
 
   static const seenWelcome = 'seenWelcome';
-  static const proIntroShown = 'proIntroShown';
   static const askedNotifications = 'askedNotifications';
   static const receiptAiConsent = 'receiptAiConsent';
 

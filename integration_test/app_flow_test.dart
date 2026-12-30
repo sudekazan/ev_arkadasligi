@@ -61,10 +61,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, l.save));
 
-    // The Pro intro is shown once after the first expense.
-    await pumpUntil(tester, find.byTooltip(l.close));
-    await tester.tap(find.byTooltip(l.close));
-
     await pumpUntil(tester, find.textContaining('Market'));
     expect(find.text(l.statusSettled), findsOneWidget);
     expect(find.textContaining('Market'), findsWidgets);

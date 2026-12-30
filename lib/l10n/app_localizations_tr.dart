@@ -535,6 +535,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get fixSplitFirst => 'Bölüşme toplamı tutmuyor';
 
   @override
+  String get expenseSaved => 'Gider kaydedildi.';
+
+  @override
   String paidByOn(String name, String date) {
     return '$name ödedi · $date';
   }

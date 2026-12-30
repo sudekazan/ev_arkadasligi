@@ -280,14 +280,8 @@ class _ExpenseEditScreenState extends ConsumerState<ExpenseEditScreen> {
       }
       if (!mounted) return;
       // Offline the expense waits in the local queue; close instead of spinning.
-      if (outcome == WriteOutcome.queued) showMessage(context, l.savedOffline);
-      final flags = ref.read(onceFlagsProvider);
-      if (_existing == null && !flags.isSet(OnceFlags.proIntroShown)) {
-        flags.set(OnceFlags.proIntroShown);
-        context.pushReplacement('${Routes.pro}?source=first_expense');
-      } else {
-        context.pop();
-      }
+      showMessage(context, outcome == WriteOutcome.queued ? l.savedOffline : l.expenseSaved);
+      context.pop();
     } catch (e, s) {
       if (mounted) showError(context, e, s);
     } finally {
